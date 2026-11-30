@@ -1,0 +1,1581 @@
+{
+  "budget": {
+    "steps": 1560,
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "market": true,
+    "budget_check": false,
+    "tone_check": true
+  },
+  "normalization_audit": {
+    "asset_features": {
+      "names": [
+        "momentum_5d",
+        "momentum_20d",
+        "momentum_12_1",
+        "volatility_20d",
+        "volatility_63d",
+        "downside_volatility_20d",
+        "drawdown_63d",
+        "relative_volume",
+        "log_dollar_volume",
+        "illiquidity_20d",
+        "universe_beta_126d",
+        "universe_correlation_126d",
+        "news_sentiment_rank",
+        "raw_news_sentiment",
+        "log_article_count",
+        "news_recency",
+        "news_dispersion",
+        "news_confidence",
+        "log_news_source_count",
+        "has_news"
+      ],
+      "lower": [
+        0.002777777777777778,
+        0.002777777777777778,
+        0.002777777777777778,
+        0.002777777777777778,
+        0.0073129312694072725,
+        0.0023621737072244287,
+        -0.5973081028461457,
+        -1.549682116508484,
+        0.0,
+        1.9327728205098537e-06,
+        -0.07647142103277864,
+        -0.036001069913479754,
+        0.0027777778450399637,
+        -0.9549898219108581,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "upper": [
+        0.9972222222222222,
+        0.9972222222222222,
+        0.9972222222222222,
+        0.9972222222222222,
+        0.06888794839382158,
+        0.06382779747247688,
+        0.0,
+        2.3888535499572754,
+        22.698042984008765,
+        0.7755606424808449,
+        2.339257231304873,
+        0.8889404834732764,
+        0.9972222447395325,
+        0.9225399661064148,
+        3.761200189590454,
+        0.9991892611980437,
+        0.8101829481124876,
+        0.9651834499835965,
+        0.6931471824645996,
+        1.0
+      ],
+      "center": [
+        0.49999999999999983,
+        0.5000000000000002,
+        0.49999999999999967,
+        0.4999999999999996,
+        0.020886949223228535,
+        0.013711732942852786,
+        -0.09495580844871751,
+        0.03310267460124062,
+        17.65157016957972,
+        0.013058166296617697,
+        0.9916827720836887,
+        0.5340158012330556,
+        0.49999970395863563,
+        0.05675998205685907,
+        0.6653275746855606,
+        0.2994647869153374,
+        0.12722365314929693,
+        0.37007569131170226,
+        0.3233733534875044,
+        0.4665291321501111
+      ],
+      "scale": [
+        0.28944782111951983,
+        0.28944787444310416,
+        0.2894478810982714,
+        0.2894478812392284,
+        0.009900320531682548,
+        0.008829310111390308,
+        0.10322494251802267,
+        0.5350113604016143,
+        2.7773796408556235,
+        0.07077314286250995,
+        0.43214253006090425,
+        0.19009817065072282,
+        0.2645175728840395,
+        0.30246144543687076,
+        0.8767083191658362,
+        0.34622159071576414,
+        0.22052944622380027,
+        0.4028671757982289,
+        0.34579618723792066,
+        0.49887844311565677
+      ],
+      "constant": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fitted_rows": 94037,
+      "normalized_mean": [
+        -9.507637117633052e-13,
+        7.923027153365323e-14,
+        -1.2676839289589409e-12,
+        1.5111982214662318e-18,
+        -1.6163665919780578e-10,
+        6.13639983607483e-10,
+        -2.108814726121876e-09,
+        4.47627223197044e-10,
+        -1.0559388137564888e-09,
+        1.434657738598478e-09,
+        -6.513528371072713e-11,
+        2.2134162981660484e-10,
+        -8.769376213796949e-10,
+        3.556164382670237e-09,
+        9.322040118065924e-09,
+        1.3146526763788476e-08,
+        1.217199849524367e-08,
+        -3.149602870989233e-09,
+        -1.9917865918966737e-08,
+        -1.9917865918966737e-08
+      ],
+      "normalized_std": [
+        1.0000000001488516,
+        0.9999999999855209,
+        1.0000000002538065,
+        1.0000000007392498,
+        0.9999999980346478,
+        1.000000005111139,
+        0.9999999980428685,
+        0.9999999994766511,
+        1.0000000059795,
+        1.0000000153104727,
+        0.9999999994705181,
+        0.9999999991173211,
+        0.9999999987218897,
+        0.9999999989069585,
+        0.999999988423313,
+        0.9999999872814307,
+        0.9999999908570898,
+        1.0000000034421488,
+        0.9999999815907233,
+        0.9999999815907233
+      ]
+    },
+    "global_features": {
+      "names": [
+        "up_fraction_20d",
+        "median_volatility_20d",
+        "median_momentum_20d",
+        "median_raw_news_sentiment",
+        "fraction_with_news",
+        "p_calm",
+        "p_stress",
+        "spy_return_20d",
+        "vix_level",
+        "vix_change_5d"
+      ],
+      "lower": [
+        0.01462707182320442,
+        0.010541694527491928,
+        -0.21546888321638108,
+        -0.006648477590879366,
+        0.22214681440443212,
+        0.0,
+        9.121878851944934e-07,
+        -0.18910125758965518,
+        2.3429630771590633,
+        -0.45027885784405547
+      ],
+      "upper": [
+        0.9465963943006688,
+        0.06635959431529037,
+        0.14990714281797388,
+        0.025094101443955703,
+        0.7091298342541436,
+        0.9999879376536368,
+        1.0,
+        0.12641596822842072,
+        4.1457405359846415,
+        0.5088438971354124
+      ],
+      "center": [
+        0.5671821441479203,
+        0.018601984864888853,
+        0.009544579057020127,
+        0.00018153238582294744,
+        0.4663012029789281,
+        0.2789715064886228,
+        0.18378631406525622,
+        0.009667490287774142,
+        2.977952379327097,
+        -0.0010742335133208172
+      ],
+      "scale": [
+        0.23553562186654453,
+        0.007547233324699001,
+        0.054531034482735385,
+        0.002357885402409184,
+        0.08850393332317884,
+        0.43835019357662974,
+        0.37307492030156225,
+        0.050733902325835877,
+        0.34100154838755575,
+        0.1571685914605323
+      ],
+      "constant": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fitted_rows": 260,
+      "normalized_mean": [
+        -2.3283064365386963e-09,
+        -1.1820632677811842e-09,
+        1.7417523150260632e-09,
+        1.2035553271953877e-09,
+        6.483437923284677e-10,
+        -9.295315696642948e-09,
+        4.957501704876239e-09,
+        -1.049528901393597e-09,
+        1.4534005178855016e-09,
+        -7.074469557175269e-10
+      ],
+      "normalized_std": [
+        0.9999999989132328,
+        0.9999999911575707,
+        0.9999999925161082,
+        1.0000000139235823,
+        1.0000000007818874,
+        1.0000000088267234,
+        1.0000000104364486,
+        0.9999999996523972,
+        1.0000000018212807,
+        0.999999995818724
+      ]
+    },
+    "embeddings": {
+      "lower": [
+        -0.5747295892238617,
+        0.5346296632289886,
+        0.1623432955145836,
+        0.028699775189161305,
+        -0.16433243840932846,
+        -0.5177806484699249,
+        0.3117696708440781,
+        -0.39046920478343966,
+        -0.0016316093550994993,
+        -0.15126737087965011,
+        0.6069629395008087,
+        0.39415634512901304,
+        0.11859132662415504,
+        0.06230770319700241,
+        0.23858120501041413,
+        0.5357375037670136,
+        0.41816154062747957,
+        0.5890969240665436,
+        0.1437263572216034,
+        0.9143057036399841,
+        -0.1152648939192295,
+        0.2969442784786224,
+        -0.1700964868068695,
+        0.7448927271366119,
+        -0.006928411256521938,
+        0.3424289590120316,
+        0.21747691422700882,
+        0.6200694680213928,
+        -0.07224061921238899,
+        0.4723494082689285,
+        -0.6187543118000031,
+        1.0420188617706299
+      ],
+      "upper": [
+        0.09519788846373406,
+        1.1361709642410278,
+        0.7708651757240288,
+        0.6133687305450437,
+        0.5488083887100211,
+        0.3530152446031542,
+        1.2581912302970883,
+        -0.1396125054359436,
+        0.3024638521671287,
+        0.21940925449132892,
+        1.2790742588043211,
+        0.6069462406635284,
+        0.6316059923171993,
+        1.0214105820655803,
+        0.5488215672969817,
+        1.1997289633750907,
+        0.8315403413772581,
+        1.0825055074691767,
+        0.9412219226360314,
+        1.3330842781066892,
+        0.25017405629157974,
+        0.8167989552021022,
+        0.18962360501289352,
+        1.1128994274139397,
+        0.43084511399269076,
+        0.841828023195266,
+        0.535447372198103,
+        1.2639693784713733,
+        0.6368149793148037,
+        1.175382583141326,
+        0.2799160653352732,
+        1.5622997522354098
+      ],
+      "center": [
+        -0.33451615887875724,
+        0.8835729408926335,
+        0.5444281800778181,
+        0.3985653529556044,
+        0.18681274143177914,
+        -0.022614232725016382,
+        0.7817955952797669,
+        -0.27132668430909695,
+        0.1491577090880253,
+        0.035760179151317475,
+        1.0393745933210445,
+        0.5200579437612832,
+        0.42976239372846886,
+        0.45522054320598265,
+        0.40192143233917327,
+        0.7888575855109683,
+        0.6628306503729529,
+        0.9007681474834883,
+        0.5618687531626807,
+        1.1503724500705366,
+        0.06312430359373933,
+        0.4972664337118168,
+        -0.03431660783528053,
+        0.934886085111661,
+        0.22700263879517715,
+        0.5960390340220464,
+        0.4074458903353479,
+        1.0149184884582756,
+        0.3437816873232813,
+        0.8669458711609808,
+        -0.25371225004917947,
+        1.362075523421821
+      ],
+      "scale": [
+        0.12415806196659879,
+        0.10579621805142102,
+        0.10961917259831291,
+        0.10448911182399612,
+        0.12103285101108585,
+        0.15044773426782596,
+        0.15600368445792348,
+        0.044994040640699215,
+        0.05243051885469664,
+        0.05895032706648427,
+        0.12447929773521992,
+        0.03530129479817432,
+        0.0796183734477923,
+        0.16491650481819822,
+        0.054286930600538484,
+        0.11320776021933694,
+        0.07341474818278934,
+        0.0882150912480027,
+        0.13269526298871456,
+        0.07167278656109592,
+        0.06185956409864971,
+        0.09146288647040067,
+        0.06346266483110981,
+        0.06204495086166394,
+        0.06823166421777607,
+        0.07892460416151355,
+        0.051767559195891426,
+        0.11931526914306265,
+        0.1282879247394195,
+        0.12309925760530784,
+        0.1600693093534519,
+        0.09629359571720912
+      ],
+      "constant": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fitted_rows": 94037,
+      "normalized_mean": [
+        -4.2247411462381373e-10,
+        4.388409281399013e-10,
+        -7.075916557836352e-11,
+        5.476968834471575e-10,
+        9.140786858308235e-11,
+        -2.2009148927445903e-10,
+        -6.590701032887974e-10,
+        -7.030775205164946e-10,
+        -5.519305693393997e-10,
+        -2.464365536314329e-10,
+        -3.001101653120766e-10,
+        2.577669907900471e-11,
+        1.252008334789195e-10,
+        -6.822801736367952e-10,
+        6.894144316340654e-10,
+        1.8366001580645062e-10,
+        1.2752904590683925e-10,
+        6.349229159534554e-10,
+        -4.433748226260271e-11,
+        2.660527286378971e-10,
+        -3.5533477413054707e-10,
+        5.186754652787125e-10,
+        1.938568366864212e-10,
+        -3.073439447794196e-10,
+        -7.503584784061119e-10,
+        3.500699481244968e-10,
+        -3.1656388844235997e-10,
+        1.952091777508469e-10,
+        -1.9204181266700848e-11,
+        -8.676292786655916e-10,
+        -1.9716296119991325e-11,
+        -1.1789576414219776e-10
+      ],
+      "normalized_std": [
+        0.9999999984509343,
+        1.0000000017666764,
+        0.9999999977727871,
+        0.9999999985897696,
+        1.0000000024054994,
+        0.9999999985820095,
+        1.0000000001070488,
+        1.000000000181822,
+        0.9999999988984533,
+        1.0000000001338554,
+        1.000000002398044,
+        0.9999999968379275,
+        0.9999999970808893,
+        0.9999999997991412,
+        1.0000000016919834,
+        1.0000000025016016,
+        0.9999999985802849,
+        0.9999999989785461,
+        0.9999999988056435,
+        0.9999999984127665,
+        0.9999999992741913,
+        1.000000000887394,
+        1.0000000001059586,
+        0.9999999985312404,
+        0.9999999988972011,
+        0.9999999980390142,
+        0.9999999987846435,
+        1.000000000037542,
+        0.9999999983129607,
+        1.0000000007765075,
+        0.9999999994912424,
+        1.000000001131938
+      ]
+    },
+    "hmm_train_end": "2022-12-16",
+    "dynamic": {
+      "current_weight": "log1p(15 * weight) / log(16)",
+      "current_cash": "cash / portfolio value, already a unit share"
+    },
+    "asset_spearman": [
+      {
+        "first": "log_news_source_count",
+        "second": "has_news",
+        "rho": 0.9996890806470271
+      },
+      {
+        "first": "log_dollar_volume",
+        "second": "illiquidity_20d",
+        "rho": -0.9471577765116275
+      },
+      {
+        "first": "log_article_count",
+        "second": "log_news_source_count",
+        "rho": 0.9405652160825331
+      },
+      {
+        "first": "log_article_count",
+        "second": "has_news",
+        "rho": 0.9405512921289497
+      },
+      {
+        "first": "log_article_count",
+        "second": "news_recency",
+        "rho": 0.9391440143490345
+      },
+      {
+        "first": "news_confidence",
+        "second": "has_news",
+        "rho": 0.938235009015505
+      },
+      {
+        "first": "news_recency",
+        "second": "has_news",
+        "rho": 0.938235008035872
+      },
+      {
+        "first": "news_recency",
+        "second": "log_news_source_count",
+        "rho": 0.9380403850296616
+      },
+      {
+        "first": "news_confidence",
+        "second": "log_news_source_count",
+        "rho": 0.9379294079390589
+      },
+      {
+        "first": "news_sentiment_rank",
+        "second": "raw_news_sentiment",
+        "rho": 0.9123216606838265
+      },
+      {
+        "first": "news_recency",
+        "second": "news_confidence",
+        "rho": 0.8813563451754978
+      },
+      {
+        "first": "log_article_count",
+        "second": "news_dispersion",
+        "rho": 0.8768355231332341
+      },
+      {
+        "first": "log_article_count",
+        "second": "news_confidence",
+        "rho": 0.8750648387809498
+      },
+      {
+        "first": "news_recency",
+        "second": "news_dispersion",
+        "rho": 0.7648591358241135
+      },
+      {
+        "first": "news_dispersion",
+        "second": "log_news_source_count",
+        "rho": 0.7138968229617282
+      },
+      {
+        "first": "news_dispersion",
+        "second": "has_news",
+        "rho": 0.7135821800451128
+      },
+      {
+        "first": "volatility_63d",
+        "second": "downside_volatility_20d",
+        "rho": 0.668259152912491
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "drawdown_63d",
+        "rho": -0.6675472186351069
+      },
+      {
+        "first": "news_dispersion",
+        "second": "news_confidence",
+        "rho": 0.653309278020685
+      },
+      {
+        "first": "volatility_20d",
+        "second": "downside_volatility_20d",
+        "rho": 0.6518739630809297
+      },
+      {
+        "first": "volatility_20d",
+        "second": "volatility_63d",
+        "rho": 0.6236202800736366
+      },
+      {
+        "first": "universe_beta_126d",
+        "second": "universe_correlation_126d",
+        "rho": 0.6163847037032918
+      },
+      {
+        "first": "log_dollar_volume",
+        "second": "log_article_count",
+        "rho": 0.5570146195165979
+      },
+      {
+        "first": "momentum_20d",
+        "second": "drawdown_63d",
+        "rho": 0.5386638081363262
+      },
+      {
+        "first": "log_dollar_volume",
+        "second": "news_recency",
+        "rho": 0.5346869689984205
+      },
+      {
+        "first": "illiquidity_20d",
+        "second": "log_article_count",
+        "rho": -0.5270172112351749
+      },
+      {
+        "first": "volatility_20d",
+        "second": "universe_beta_126d",
+        "rho": 0.5198510294097568
+      },
+      {
+        "first": "log_dollar_volume",
+        "second": "log_news_source_count",
+        "rho": 0.5187740995533123
+      },
+      {
+        "first": "log_dollar_volume",
+        "second": "has_news",
+        "rho": 0.5186068873164316
+      },
+      {
+        "first": "illiquidity_20d",
+        "second": "news_recency",
+        "rho": -0.5069627667933798
+      },
+      {
+        "first": "log_dollar_volume",
+        "second": "news_confidence",
+        "rho": 0.5004640373981157
+      },
+      {
+        "first": "log_dollar_volume",
+        "second": "news_dispersion",
+        "rho": 0.48988315953428363
+      },
+      {
+        "first": "illiquidity_20d",
+        "second": "log_news_source_count",
+        "rho": -0.48937767660562265
+      },
+      {
+        "first": "illiquidity_20d",
+        "second": "has_news",
+        "rho": -0.4891997577238271
+      },
+      {
+        "first": "illiquidity_20d",
+        "second": "news_confidence",
+        "rho": -0.47335797129000584
+      },
+      {
+        "first": "volatility_63d",
+        "second": "universe_beta_126d",
+        "rho": 0.4618034497913558
+      },
+      {
+        "first": "illiquidity_20d",
+        "second": "news_dispersion",
+        "rho": -0.4611898742056881
+      },
+      {
+        "first": "momentum_5d",
+        "second": "momentum_20d",
+        "rho": 0.45138093066735635
+      },
+      {
+        "first": "volatility_63d",
+        "second": "drawdown_63d",
+        "rho": -0.4016759059895205
+      },
+      {
+        "first": "momentum_20d",
+        "second": "downside_volatility_20d",
+        "rho": -0.36509271096800466
+      },
+      {
+        "first": "momentum_5d",
+        "second": "drawdown_63d",
+        "rho": 0.34928566199293076
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "universe_beta_126d",
+        "rho": 0.34407374927522516
+      },
+      {
+        "first": "raw_news_sentiment",
+        "second": "log_news_source_count",
+        "rho": 0.306342712594738
+      },
+      {
+        "first": "raw_news_sentiment",
+        "second": "has_news",
+        "rho": 0.3063148784620669
+      },
+      {
+        "first": "volatility_20d",
+        "second": "drawdown_63d",
+        "rho": -0.2886001166741275
+      },
+      {
+        "first": "news_sentiment_rank",
+        "second": "has_news",
+        "rho": 0.28479683917249027
+      },
+      {
+        "first": "news_sentiment_rank",
+        "second": "log_news_source_count",
+        "rho": 0.28479606656615586
+      },
+      {
+        "first": "raw_news_sentiment",
+        "second": "news_recency",
+        "rho": 0.28094865956880916
+      },
+      {
+        "first": "raw_news_sentiment",
+        "second": "log_article_count",
+        "rho": 0.2718650606056841
+      },
+      {
+        "first": "raw_news_sentiment",
+        "second": "news_confidence",
+        "rho": 0.26322963476330913
+      },
+      {
+        "first": "news_sentiment_rank",
+        "second": "news_recency",
+        "rho": 0.26051085256390794
+      },
+      {
+        "first": "volatility_63d",
+        "second": "universe_correlation_126d",
+        "rho": 0.2574471435892201
+      },
+      {
+        "first": "news_sentiment_rank",
+        "second": "log_article_count",
+        "rho": 0.2505998818074451
+      },
+      {
+        "first": "news_sentiment_rank",
+        "second": "news_confidence",
+        "rho": 0.24939961235633115
+      },
+      {
+        "first": "log_dollar_volume",
+        "second": "universe_beta_126d",
+        "rho": 0.21658635003508958
+      },
+      {
+        "first": "log_dollar_volume",
+        "second": "universe_correlation_126d",
+        "rho": 0.20474732265742868
+      },
+      {
+        "first": "drawdown_63d",
+        "second": "raw_news_sentiment",
+        "rho": 0.19392110248296135
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "universe_correlation_126d",
+        "rho": 0.19310332394069935
+      },
+      {
+        "first": "drawdown_63d",
+        "second": "universe_beta_126d",
+        "rho": -0.1752081835859362
+      },
+      {
+        "first": "momentum_5d",
+        "second": "downside_volatility_20d",
+        "rho": -0.16553571192967062
+      },
+      {
+        "first": "momentum_20d",
+        "second": "news_sentiment_rank",
+        "rho": 0.15622413964377432
+      },
+      {
+        "first": "raw_news_sentiment",
+        "second": "news_dispersion",
+        "rho": 0.155935851051974
+      },
+      {
+        "first": "momentum_20d",
+        "second": "raw_news_sentiment",
+        "rho": 0.15516077998019492
+      },
+      {
+        "first": "relative_volume",
+        "second": "log_article_count",
+        "rho": 0.1502861609788226
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "drawdown_63d",
+        "rho": 0.1494106095361256
+      },
+      {
+        "first": "relative_volume",
+        "second": "news_dispersion",
+        "rho": 0.1458972197268994
+      },
+      {
+        "first": "news_sentiment_rank",
+        "second": "news_dispersion",
+        "rho": 0.1420201946118207
+      },
+      {
+        "first": "relative_volume",
+        "second": "news_recency",
+        "rho": 0.13968259720606035
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "illiquidity_20d",
+        "rho": 0.13956859096622368
+      },
+      {
+        "first": "illiquidity_20d",
+        "second": "raw_news_sentiment",
+        "rho": -0.13910679401152876
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "illiquidity_20d",
+        "rho": -0.13339541544004352
+      },
+      {
+        "first": "volatility_63d",
+        "second": "illiquidity_20d",
+        "rho": 0.1305607587690742
+      },
+      {
+        "first": "illiquidity_20d",
+        "second": "news_sentiment_rank",
+        "rho": -0.13027761923686174
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "log_dollar_volume",
+        "rho": 0.12854200720286488
+      },
+      {
+        "first": "log_dollar_volume",
+        "second": "raw_news_sentiment",
+        "rho": 0.1242672268518109
+      },
+      {
+        "first": "log_dollar_volume",
+        "second": "news_sentiment_rank",
+        "rho": 0.12418912660462014
+      },
+      {
+        "first": "momentum_5d",
+        "second": "raw_news_sentiment",
+        "rho": 0.12408058515742632
+      },
+      {
+        "first": "illiquidity_20d",
+        "second": "universe_correlation_126d",
+        "rho": -0.12396149683340209
+      },
+      {
+        "first": "volatility_20d",
+        "second": "illiquidity_20d",
+        "rho": 0.12335933872904221
+      },
+      {
+        "first": "momentum_5d",
+        "second": "news_sentiment_rank",
+        "rho": 0.12297096108350536
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "raw_news_sentiment",
+        "rho": -0.12072867159597159
+      },
+      {
+        "first": "relative_volume",
+        "second": "log_news_source_count",
+        "rho": 0.11710617365445387
+      },
+      {
+        "first": "relative_volume",
+        "second": "has_news",
+        "rho": 0.11704629779261848
+      },
+      {
+        "first": "drawdown_63d",
+        "second": "illiquidity_20d",
+        "rho": -0.10756036345682757
+      },
+      {
+        "first": "relative_volume",
+        "second": "news_confidence",
+        "rho": 0.10524267636575435
+      },
+      {
+        "first": "illiquidity_20d",
+        "second": "universe_beta_126d",
+        "rho": -0.10512337662561054
+      },
+      {
+        "first": "drawdown_63d",
+        "second": "news_sentiment_rank",
+        "rho": 0.10511554646193973
+      },
+      {
+        "first": "universe_beta_126d",
+        "second": "has_news",
+        "rho": 0.10078473411174838
+      },
+      {
+        "first": "universe_beta_126d",
+        "second": "log_news_source_count",
+        "rho": 0.10064061342225124
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "raw_news_sentiment",
+        "rho": 0.09745822042426411
+      },
+      {
+        "first": "universe_beta_126d",
+        "second": "log_article_count",
+        "rho": 0.09676502693370782
+      },
+      {
+        "first": "universe_beta_126d",
+        "second": "news_confidence",
+        "rho": 0.0949475849638087
+      },
+      {
+        "first": "drawdown_63d",
+        "second": "universe_correlation_126d",
+        "rho": -0.09448770293428836
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "news_sentiment_rank",
+        "rho": 0.09351453578865317
+      },
+      {
+        "first": "universe_beta_126d",
+        "second": "news_recency",
+        "rho": 0.09031324098847421
+      },
+      {
+        "first": "universe_correlation_126d",
+        "second": "has_news",
+        "rho": 0.08707483417606048
+      },
+      {
+        "first": "universe_correlation_126d",
+        "second": "log_news_source_count",
+        "rho": 0.08661896472452797
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "log_dollar_volume",
+        "rho": 0.08049661404117985
+      },
+      {
+        "first": "volatility_63d",
+        "second": "log_dollar_volume",
+        "rho": 0.080386552972008
+      },
+      {
+        "first": "universe_correlation_126d",
+        "second": "news_confidence",
+        "rho": 0.07845713615309563
+      },
+      {
+        "first": "universe_correlation_126d",
+        "second": "log_article_count",
+        "rho": 0.07712389631319039
+      },
+      {
+        "first": "universe_beta_126d",
+        "second": "news_dispersion",
+        "rho": 0.07435516317027735
+      },
+      {
+        "first": "universe_correlation_126d",
+        "second": "news_recency",
+        "rho": 0.07383971962437033
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "has_news",
+        "rho": 0.06790436373718524
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "log_news_source_count",
+        "rho": 0.06784569247373806
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "news_sentiment_rank",
+        "rho": -0.06713287752039573
+      },
+      {
+        "first": "volatility_63d",
+        "second": "log_article_count",
+        "rho": 0.06469633609086271
+      },
+      {
+        "first": "volatility_63d",
+        "second": "news_dispersion",
+        "rho": 0.0642594633786274
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "log_article_count",
+        "rho": 0.06409557989310431
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "news_recency",
+        "rho": 0.06267979508277176
+      },
+      {
+        "first": "volatility_20d",
+        "second": "log_article_count",
+        "rho": 0.06074754072984106
+      },
+      {
+        "first": "volatility_20d",
+        "second": "news_dispersion",
+        "rho": 0.06063882646474459
+      },
+      {
+        "first": "relative_volume",
+        "second": "illiquidity_20d",
+        "rho": -0.05919334393961525
+      },
+      {
+        "first": "volatility_63d",
+        "second": "news_recency",
+        "rho": 0.05818002104684317
+      },
+      {
+        "first": "volatility_63d",
+        "second": "has_news",
+        "rho": 0.05772952761386254
+      },
+      {
+        "first": "volatility_63d",
+        "second": "log_news_source_count",
+        "rho": 0.057616090334161624
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "news_confidence",
+        "rho": 0.056452205018625294
+      },
+      {
+        "first": "momentum_20d",
+        "second": "log_article_count",
+        "rho": 0.055912118456922184
+      },
+      {
+        "first": "universe_correlation_126d",
+        "second": "news_dispersion",
+        "rho": 0.055407226609453165
+      },
+      {
+        "first": "momentum_20d",
+        "second": "has_news",
+        "rho": 0.05525245901133923
+      },
+      {
+        "first": "momentum_20d",
+        "second": "log_news_source_count",
+        "rho": 0.05524510536709609
+      },
+      {
+        "first": "volatility_63d",
+        "second": "news_confidence",
+        "rho": 0.05474029598787013
+      },
+      {
+        "first": "momentum_20d",
+        "second": "volatility_20d",
+        "rho": -0.05091166096554878
+      },
+      {
+        "first": "volatility_20d",
+        "second": "universe_correlation_126d",
+        "rho": 0.05073976474736406
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "news_dispersion",
+        "rho": 0.0501482510665314
+      },
+      {
+        "first": "momentum_20d",
+        "second": "news_recency",
+        "rho": 0.04984691448486493
+      },
+      {
+        "first": "volatility_20d",
+        "second": "raw_news_sentiment",
+        "rho": -0.048506714586785925
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "log_article_count",
+        "rho": 0.04801147607473624
+      },
+      {
+        "first": "volatility_20d",
+        "second": "news_sentiment_rank",
+        "rho": -0.047779119392220265
+      },
+      {
+        "first": "volatility_20d",
+        "second": "log_dollar_volume",
+        "rho": 0.04773662940151941
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "news_confidence",
+        "rho": 0.046472790976802694
+      },
+      {
+        "first": "volatility_20d",
+        "second": "news_recency",
+        "rho": 0.04585069399802663
+      },
+      {
+        "first": "volatility_20d",
+        "second": "log_news_source_count",
+        "rho": 0.04565649006103982
+      },
+      {
+        "first": "volatility_20d",
+        "second": "has_news",
+        "rho": 0.04557616572225566
+      },
+      {
+        "first": "relative_volume",
+        "second": "log_dollar_volume",
+        "rho": 0.04532427196896037
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "news_dispersion",
+        "rho": 0.045319959637879645
+      },
+      {
+        "first": "volatility_63d",
+        "second": "raw_news_sentiment",
+        "rho": -0.04311007883212064
+      },
+      {
+        "first": "volatility_63d",
+        "second": "relative_volume",
+        "rho": -0.04295987857088208
+      },
+      {
+        "first": "volatility_20d",
+        "second": "news_confidence",
+        "rho": 0.04259900379332524
+      },
+      {
+        "first": "momentum_5d",
+        "second": "log_article_count",
+        "rho": 0.04105366375852492
+      },
+      {
+        "first": "momentum_20d",
+        "second": "news_dispersion",
+        "rho": 0.040908713410105636
+      },
+      {
+        "first": "volatility_63d",
+        "second": "news_sentiment_rank",
+        "rho": -0.040498153402552
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "log_news_source_count",
+        "rho": 0.040420547416484424
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "has_news",
+        "rho": 0.040418701098959606
+      },
+      {
+        "first": "momentum_5d",
+        "second": "news_recency",
+        "rho": 0.04000608569754867
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "news_recency",
+        "rho": 0.03954285534002518
+      },
+      {
+        "first": "momentum_5d",
+        "second": "log_news_source_count",
+        "rho": 0.03788844945553283
+      },
+      {
+        "first": "momentum_5d",
+        "second": "has_news",
+        "rho": 0.03780815898119331
+      },
+      {
+        "first": "momentum_20d",
+        "second": "news_confidence",
+        "rho": 0.03638354934452529
+      },
+      {
+        "first": "momentum_20d",
+        "second": "relative_volume",
+        "rho": -0.03491852916367607
+      },
+      {
+        "first": "momentum_5d",
+        "second": "news_dispersion",
+        "rho": 0.03328728900976506
+      },
+      {
+        "first": "drawdown_63d",
+        "second": "relative_volume",
+        "rho": -0.029131075691413457
+      },
+      {
+        "first": "momentum_20d",
+        "second": "illiquidity_20d",
+        "rho": -0.027911079708871918
+      },
+      {
+        "first": "momentum_5d",
+        "second": "news_confidence",
+        "rho": 0.02477461513427729
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "universe_correlation_126d",
+        "rho": 0.021546143487026354
+      },
+      {
+        "first": "drawdown_63d",
+        "second": "log_dollar_volume",
+        "rho": -0.021147194991037448
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "relative_volume",
+        "rho": 0.02114020074215102
+      },
+      {
+        "first": "relative_volume",
+        "second": "news_sentiment_rank",
+        "rho": 0.020979922973519256
+      },
+      {
+        "first": "momentum_20d",
+        "second": "log_dollar_volume",
+        "rho": 0.020573520921715605
+      },
+      {
+        "first": "downside_volatility_20d",
+        "second": "relative_volume",
+        "rho": 0.018875010119253792
+      },
+      {
+        "first": "momentum_5d",
+        "second": "relative_volume",
+        "rho": -0.018531135488083866
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "downside_volatility_20d",
+        "rho": 0.018264829147101685
+      },
+      {
+        "first": "momentum_5d",
+        "second": "volatility_20d",
+        "rho": -0.01802557828405125
+      },
+      {
+        "first": "drawdown_63d",
+        "second": "has_news",
+        "rho": 0.01739404265816183
+      },
+      {
+        "first": "drawdown_63d",
+        "second": "log_news_source_count",
+        "rho": 0.0172696600813496
+      },
+      {
+        "first": "drawdown_63d",
+        "second": "news_recency",
+        "rho": 0.01636199606424767
+      },
+      {
+        "first": "drawdown_63d",
+        "second": "log_article_count",
+        "rho": 0.014349590621152207
+      },
+      {
+        "first": "universe_beta_126d",
+        "second": "raw_news_sentiment",
+        "rho": -0.014095269486019597
+      },
+      {
+        "first": "momentum_20d",
+        "second": "volatility_63d",
+        "rho": -0.0137421081848026
+      },
+      {
+        "first": "relative_volume",
+        "second": "raw_news_sentiment",
+        "rho": 0.011913076992064049
+      },
+      {
+        "first": "momentum_5d",
+        "second": "momentum_12_1",
+        "rho": 0.0117777493916286
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "universe_beta_126d",
+        "rho": 0.011404291912836024
+      },
+      {
+        "first": "universe_beta_126d",
+        "second": "news_sentiment_rank",
+        "rho": -0.0108408773896878
+      },
+      {
+        "first": "momentum_5d",
+        "second": "illiquidity_20d",
+        "rho": -0.009180573167006933
+      },
+      {
+        "first": "momentum_5d",
+        "second": "log_dollar_volume",
+        "rho": 0.008188132595749412
+      },
+      {
+        "first": "momentum_5d",
+        "second": "volatility_63d",
+        "rho": -0.00613194027343054
+      },
+      {
+        "first": "momentum_20d",
+        "second": "universe_correlation_126d",
+        "rho": -0.00579801725369286
+      },
+      {
+        "first": "relative_volume",
+        "second": "universe_beta_126d",
+        "rho": 0.004776213046542119
+      },
+      {
+        "first": "universe_correlation_126d",
+        "second": "news_sentiment_rank",
+        "rho": 0.003974318634167558
+      },
+      {
+        "first": "volatility_20d",
+        "second": "relative_volume",
+        "rho": 0.003485997269404815
+      },
+      {
+        "first": "universe_correlation_126d",
+        "second": "raw_news_sentiment",
+        "rho": 0.0033330957643933432
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "volatility_20d",
+        "rho": -0.0025656326765933686
+      },
+      {
+        "first": "momentum_20d",
+        "second": "universe_beta_126d",
+        "rho": -0.002449969469552202
+      },
+      {
+        "first": "momentum_12_1",
+        "second": "volatility_63d",
+        "rho": -0.0015106348549595962
+      },
+      {
+        "first": "momentum_20d",
+        "second": "momentum_12_1",
+        "rho": -0.0008571429747989356
+      },
+      {
+        "first": "momentum_5d",
+        "second": "universe_beta_126d",
+        "rho": -0.0007969432885024224
+      },
+      {
+        "first": "drawdown_63d",
+        "second": "news_confidence",
+        "rho": -0.0006673139896222697
+      },
+      {
+        "first": "relative_volume",
+        "second": "universe_correlation_126d",
+        "rho": -0.0006226334428323013
+      },
+      {
+        "first": "momentum_5d",
+        "second": "universe_correlation_126d",
+        "rho": 0.0001213893454583731
+      },
+      {
+        "first": "drawdown_63d",
+        "second": "news_dispersion",
+        "rho": 4.5660780519595136e-05
+      }
+    ]
+  },
+  "arms": {
+    "full_minus_news_tone": {
+      "active_features": [
+        "momentum_5d",
+        "momentum_20d",
+        "momentum_12_1",
+        "volatility_20d",
+        "volatility_63d",
+        "downside_volatility_20d",
+        "drawdown_63d",
+        "relative_volume",
+        "log_dollar_volume",
+        "illiquidity_20d",
+        "universe_beta_126d",
+        "universe_correlation_126d",
+        "log_article_count",
+        "news_recency",
+        "news_dispersion",
+        "news_confidence",
+        "log_news_source_count",
+        "has_news",
+        "current_weight",
+        "up_fraction_20d",
+        "median_volatility_20d",
+        "median_momentum_20d",
+        "fraction_with_news",
+        "p_calm",
+        "p_stress",
+        "spy_return_20d",
+        "vix_level",
+        "vix_change_5d",
+        "current_cash"
+      ],
+      "mean_metrics": {
+        "cagr": 0.13704015955268473,
+        "vol": 0.15224662661596391,
+        "sharpe": 0.8544240300511601,
+        "max_drawdown": 0.1679111408671966,
+        "n_weeks": 90.0,
+        "turnover": 0.29749767787282816,
+        "cost": 0.0004311331886707708,
+        "count": 8.066666666666668,
+        "cash": 0.5151356911493365
+      },
+      "by_seed": {
+        "42": {
+          "cagr": 0.20641587885431684,
+          "vol": 0.21207093801306487,
+          "sharpe": 0.8848637258994706,
+          "max_drawdown": 0.24906156428747983,
+          "n_weeks": 90.0,
+          "turnover": 0.33748505573927773,
+          "cost": 0.0004393483775384927,
+          "count": 8.188888888888888,
+          "cash": 0.42524617197617426
+        },
+        "123": {
+          "cagr": 0.11386920005466927,
+          "vol": 0.10014729356015835,
+          "sharpe": 1.0768111259444277,
+          "max_drawdown": 0.12332446995885982,
+          "n_weeks": 90.0,
+          "turnover": 0.3143372209632802,
+          "cost": 0.0005415600798853228,
+          "count": 9.911111111111111,
+          "cash": 0.556731754609563
+        },
+        "2026": {
+          "cagr": 0.09083539974906807,
+          "vol": 0.1445216482746685,
+          "sharpe": 0.6015972383095817,
+          "max_drawdown": 0.13134738835525017,
+          "n_weeks": 90.0,
+          "turnover": 0.24067075691592663,
+          "cost": 0.0003124911085884968,
+          "count": 6.1,
+          "cash": 0.5634291468622723
+        }
+      }
+    }
+  },
+  "spy_benchmark": {
+    "cagr": 0.17085851117299292,
+    "vol": 0.17661696356853493,
+    "sharpe": 0.8931036225409066,
+    "max_drawdown": 0.19679552414467605,
+    "n_weeks": 90.0
+  },
+  "paired_net": {},
+  "matched_baskets": {}
+}

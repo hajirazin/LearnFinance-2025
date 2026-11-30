@@ -1,0 +1,130 @@
+{
+  "ranking_audits": {
+    "ranking": {
+      "weeks": 90,
+      "rank_ic_recomputed": {
+        "current": 0.01445527861174059,
+        "close_only": 0.03093919478419208,
+        "full": 0.015110631992092206,
+        "current_plus_liquidity": 0.01403435334643717,
+        "current_plus_momentum": 0.01131542976113728,
+        "current_plus_risk": 0.018392006025097097,
+        "full_minus_liquidity": 0.015663898847817128,
+        "full_minus_momentum": 0.017032587681383972,
+        "full_minus_risk": 0.008434350172155443
+      },
+      "normalization_max_error": 1.0286852480945186e-08
+    },
+    "ranking_core": {
+      "weeks": 90,
+      "rank_ic_recomputed": {
+        "current": 0.02230226106502989,
+        "close_only": 0.027975045907486267,
+        "close_plus_intraday_range": 0.02898860558536215,
+        "close_plus_intraday_return": 0.01775782727962253,
+        "close_plus_volume_change": 0.024871645839130072,
+        "current_minus_intraday_range": 0.0166656082964454,
+        "current_minus_intraday_return": 0.023320134636742918,
+        "current_minus_volume_change": 0.02368217675414287
+      },
+      "normalization_max_error": 1.0286852480945186e-08
+    }
+  },
+  "allocation_audits": {
+    "allocation": {
+      "weeks": 90,
+      "seeds": [
+        42,
+        123
+      ],
+      "arm_count_including_benchmarks": 10,
+      "normalization_max_error": 1.5310472667451336e-08
+    },
+    "allocation_market": {
+      "weeks": 90,
+      "seeds": [
+        42,
+        123
+      ],
+      "arm_count_including_benchmarks": 16,
+      "normalization_max_error": 1.9917865918966737e-08
+    },
+    "allocation_budget": {
+      "weeks": 90,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "arm_count_including_benchmarks": 6,
+      "normalization_max_error": 1.9917865918966737e-08
+    },
+    "allocation_tone": {
+      "weeks": 90,
+      "seeds": [
+        42,
+        123,
+        2026
+      ],
+      "arm_count_including_benchmarks": 1,
+      "normalization_max_error": 1.9917865918966737e-08
+    }
+  },
+  "news_overlap": {
+    "presence_matches_positive_article_count": true,
+    "news_active_train_rows": 43871,
+    "news_active_with_multiple_sources": 67,
+    "correlations": [
+      {
+        "features": [
+          "log_article_count",
+          "news_recency"
+        ],
+        "all_train_stock_weeks": 0.9391440143490345,
+        "weeks_with_news_for_stock": 0.48235478987486313
+      },
+      {
+        "features": [
+          "log_article_count",
+          "log_news_source_count"
+        ],
+        "all_train_stock_weeks": 0.940565216082533,
+        "weeks_with_news_for_stock": 0.03617366719555322
+      },
+      {
+        "features": [
+          "news_sentiment_rank",
+          "raw_news_sentiment"
+        ],
+        "all_train_stock_weeks": 0.9123216606838265,
+        "weeks_with_news_for_stock": 0.9435035923639055
+      }
+    ]
+  },
+  "source_sha256": {
+    "scratch/AlphaAllocationV2/data/daily_ohlcv_2016_2025.csv": "6d47164d309b940a3c8eef10d5c77af85b5d4482056b545a6c689ac24339e3f3",
+    "scratch/AlphaAllocationV2/data/rolling_mad/retained_symbols.json": "ad7ec8e692f7d897a45b95a434aaf59b0c5b5fb0fc132fa4dbac3c62459dbc32",
+    "scratch/AlphaAllocationV1/alpha_hrp_audit_2026_10_03/all_adjusted_ohlcv.csv": "410eac3353856a7825b2a40a7c22699cc7c84878e80fb3ccffa8e2d82a4ca00d",
+    "scratch/ppo_feature_research_2026_11_30/benchmark_ohlcv.csv": "16eed6a170199ed27d33c9fe3d84ed229c9decc4415efbfaf25d670648bd96d1"
+  },
+  "exploratory_no_tone_vs_full_at_larger_budget": {
+    "4": {
+      "mean": 0.0018597586542604164,
+      "lo": -0.0006709589495464339,
+      "hi": 0.004313887214564374,
+      "p_value": 0.14237152569486103
+    },
+    "8": {
+      "mean": 0.0018597586542604164,
+      "lo": -0.0006203751175438944,
+      "hi": 0.004283162530147323,
+      "p_value": 0.13957208558288342
+    },
+    "13": {
+      "mean": 0.0018597586542604164,
+      "lo": -0.00043374236472223184,
+      "hi": 0.004279600268844787,
+      "p_value": 0.1287742451509698
+    }
+  }
+}

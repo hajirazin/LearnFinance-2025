@@ -1,0 +1,24 @@
+{
+  "scratch/AlphaAllocationV2/data/news/news_v1.duckdb": {
+    "sha256": "14c9385eecb9fad107b52f7cd3a9a145f64bef85711e9226420c82c7d2b18390",
+    "start": "2018-01-01T09:00:00-05:00",
+    "end": "2025-12-29T09:00:00-05:00",
+    "weeks": 416,
+    "covered_symbol_windows": 150592,
+    "asset_weeks_with_cutoff_eligible_news": 76280,
+    "known_article_symbol_windows": 454881,
+    "article_symbol_windows_without_cutoff_revision": 0,
+    "symbol_windows_affected_by_missing_revision": 0
+  },
+  "scratch/AlphaAllocationV1/data/v1_holdout/news/news_v1.duckdb": {
+    "sha256": "3d52ddc13572b522776efd5beba98d82a64471ec4532b3183b4bc962b01ecf00",
+    "start": "2026-01-05T09:00:00-05:00",
+    "end": "2026-09-21T09:00:00-04:00",
+    "weeks": 38,
+    "covered_symbol_windows": 13756,
+    "asset_weeks_with_cutoff_eligible_news": 7705,
+    "known_article_symbol_windows": 59171,
+    "article_symbol_windows_without_cutoff_revision": 0,
+    "symbol_windows_affected_by_missing_revision": 0
+  }
+}

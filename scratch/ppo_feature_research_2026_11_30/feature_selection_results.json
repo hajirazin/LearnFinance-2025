@@ -1,0 +1,432 @@
+{
+  "confidence": 0.95,
+  "resamples": 20000,
+  "scope": "Retrospective, frozen candidate outcomes averaged over three seeds",
+  "ranking": {
+    "weeks": 90,
+    "unit": "weekly rank IC",
+    "feature_inventory": {
+      "current": [
+        "close_return",
+        "intraday_range",
+        "intraday_return",
+        "volume_change"
+      ],
+      "close_only": [
+        "close_return"
+      ],
+      "close_plus_intraday_range": [
+        "close_return",
+        "intraday_range"
+      ],
+      "close_plus_intraday_return": [
+        "close_return",
+        "intraday_return"
+      ],
+      "close_plus_volume_change": [
+        "close_return",
+        "volume_change"
+      ],
+      "current_minus_intraday_range": [
+        "close_return",
+        "intraday_return",
+        "volume_change"
+      ],
+      "current_minus_intraday_return": [
+        "close_return",
+        "intraday_range",
+        "volume_change"
+      ],
+      "current_minus_volume_change": [
+        "close_return",
+        "intraday_range",
+        "intraday_return"
+      ]
+    },
+    "by_block_weeks": {
+      "4": {
+        "current": {
+          "mean": 0.02230226106502989,
+          "observed_gap": 0.00668634452033226,
+          "lower_bound": 0.0,
+          "upper_bound": 0.03222033066186726
+        },
+        "close_only": {
+          "mean": 0.027975045907486267,
+          "observed_gap": 0.0010135596778758846,
+          "lower_bound": 0.0,
+          "upper_bound": 0.022237726130729656
+        },
+        "close_plus_intraday_range": {
+          "mean": 0.02898860558536215,
+          "observed_gap": 0.0,
+          "lower_bound": 0.0,
+          "upper_bound": 0.01752508050170975
+        },
+        "close_plus_intraday_return": {
+          "mean": 0.01775782727962253,
+          "observed_gap": 0.011230778305739621,
+          "lower_bound": 0.0,
+          "upper_bound": 0.03144840348914607
+        },
+        "close_plus_volume_change": {
+          "mean": 0.024871645839130072,
+          "observed_gap": 0.0041169597462320795,
+          "lower_bound": 0.0,
+          "upper_bound": 0.02256690477948688
+        },
+        "current_minus_intraday_range": {
+          "mean": 0.0166656082964454,
+          "observed_gap": 0.01232299728891675,
+          "lower_bound": 0.0,
+          "upper_bound": 0.03082394016437342
+        },
+        "current_minus_intraday_return": {
+          "mean": 0.023320134636742918,
+          "observed_gap": 0.005668470948619234,
+          "lower_bound": 0.0,
+          "upper_bound": 0.031547548672216354
+        },
+        "current_minus_volume_change": {
+          "mean": 0.02368217675414287,
+          "observed_gap": 0.005306428831219283,
+          "lower_bound": 0.0,
+          "upper_bound": 0.023055347960770616
+        }
+      },
+      "8": {
+        "current": {
+          "mean": 0.02230226106502989,
+          "observed_gap": 0.00668634452033226,
+          "lower_bound": 0.0,
+          "upper_bound": 0.031630641545612764
+        },
+        "close_only": {
+          "mean": 0.027975045907486267,
+          "observed_gap": 0.0010135596778758846,
+          "lower_bound": 0.0,
+          "upper_bound": 0.020940395679123758
+        },
+        "close_plus_intraday_range": {
+          "mean": 0.02898860558536215,
+          "observed_gap": 0.0,
+          "lower_bound": 0.0,
+          "upper_bound": 0.01663097934463397
+        },
+        "close_plus_intraday_return": {
+          "mean": 0.01775782727962253,
+          "observed_gap": 0.011230778305739621,
+          "lower_bound": 0.0,
+          "upper_bound": 0.03108260274815475
+        },
+        "close_plus_volume_change": {
+          "mean": 0.024871645839130072,
+          "observed_gap": 0.0041169597462320795,
+          "lower_bound": 0.0,
+          "upper_bound": 0.02230383419542345
+        },
+        "current_minus_intraday_range": {
+          "mean": 0.0166656082964454,
+          "observed_gap": 0.01232299728891675,
+          "lower_bound": 0.0,
+          "upper_bound": 0.030958325143769883
+        },
+        "current_minus_intraday_return": {
+          "mean": 0.023320134636742918,
+          "observed_gap": 0.005668470948619234,
+          "lower_bound": 0.0,
+          "upper_bound": 0.030250218220610456
+        },
+        "current_minus_volume_change": {
+          "mean": 0.02368217675414287,
+          "observed_gap": 0.005306428831219283,
+          "lower_bound": 0.0,
+          "upper_bound": 0.02232020804769996
+        }
+      },
+      "13": {
+        "current": {
+          "mean": 0.02230226106502989,
+          "observed_gap": 0.00668634452033226,
+          "lower_bound": 0.0,
+          "upper_bound": 0.030671720475126688
+        },
+        "close_only": {
+          "mean": 0.027975045907486267,
+          "observed_gap": 0.0010135596778758846,
+          "lower_bound": 0.0,
+          "upper_bound": 0.019326150790213936
+        },
+        "close_plus_intraday_range": {
+          "mean": 0.02898860558536215,
+          "observed_gap": 0.0,
+          "lower_bound": 0.0,
+          "upper_bound": 0.01614413801285534
+        },
+        "close_plus_intraday_return": {
+          "mean": 0.01775782727962253,
+          "observed_gap": 0.011230778305739621,
+          "lower_bound": 0.00045553581059661584,
+          "upper_bound": 0.02867080355386098
+        },
+        "close_plus_volume_change": {
+          "mean": 0.024871645839130072,
+          "observed_gap": 0.0041169597462320795,
+          "lower_bound": 0.0,
+          "upper_bound": 0.021524849741991692
+        },
+        "current_minus_intraday_range": {
+          "mean": 0.0166656082964454,
+          "observed_gap": 0.01232299728891675,
+          "lower_bound": 0.0,
+          "upper_bound": 0.0306698173008544
+        },
+        "current_minus_intraday_return": {
+          "mean": 0.023320134636742918,
+          "observed_gap": 0.005668470948619234,
+          "lower_bound": 0.0,
+          "upper_bound": 0.0286180684021636
+        },
+        "current_minus_volume_change": {
+          "mean": 0.02368217675414287,
+          "observed_gap": 0.005306428831219283,
+          "lower_bound": 0.0,
+          "upper_bound": 0.020904221242489314
+        }
+      }
+    },
+    "possible_best_at_eight_weeks": [
+      "current",
+      "close_only",
+      "close_plus_intraday_range",
+      "close_plus_intraday_return",
+      "close_plus_volume_change",
+      "current_minus_intraday_range",
+      "current_minus_intraday_return",
+      "current_minus_volume_change"
+    ],
+    "simplicity_performance_frontier_at_eight_weeks": [
+      {
+        "candidate": "close_only",
+        "features": 1,
+        "required_tolerance": 0.020940395679123758
+      },
+      {
+        "candidate": "close_plus_intraday_range",
+        "features": 2,
+        "required_tolerance": 0.01663097934463397
+      }
+    ]
+  },
+  "allocation": {
+    "weeks": 90,
+    "unit": "weekly net log return basis points",
+    "feature_inventory": {
+      "canonical_inputs": [
+        "momentum_5d",
+        "momentum_20d",
+        "momentum_12_1",
+        "volatility_20d",
+        "current_weight",
+        "current_cash",
+        "news_sentiment_rank",
+        "raw_news_sentiment",
+        "log_article_count",
+        "news_recency",
+        "median_raw_news_sentiment",
+        "fraction_with_news",
+        "up_fraction_20d",
+        "p_calm",
+        "p_stress",
+        "spy_return_20d"
+      ],
+      "full": [
+        "momentum_5d",
+        "momentum_20d",
+        "momentum_12_1",
+        "volatility_20d",
+        "volatility_63d",
+        "downside_volatility_20d",
+        "drawdown_63d",
+        "relative_volume",
+        "log_dollar_volume",
+        "illiquidity_20d",
+        "universe_beta_126d",
+        "universe_correlation_126d",
+        "news_sentiment_rank",
+        "raw_news_sentiment",
+        "log_article_count",
+        "news_recency",
+        "news_dispersion",
+        "news_confidence",
+        "log_news_source_count",
+        "has_news",
+        "current_weight",
+        "up_fraction_20d",
+        "median_volatility_20d",
+        "median_momentum_20d",
+        "median_raw_news_sentiment",
+        "fraction_with_news",
+        "p_calm",
+        "p_stress",
+        "spy_return_20d",
+        "vix_level",
+        "vix_change_5d",
+        "current_cash"
+      ],
+      "full_minus_news": [
+        "momentum_5d",
+        "momentum_20d",
+        "momentum_12_1",
+        "volatility_20d",
+        "volatility_63d",
+        "downside_volatility_20d",
+        "drawdown_63d",
+        "relative_volume",
+        "log_dollar_volume",
+        "illiquidity_20d",
+        "universe_beta_126d",
+        "universe_correlation_126d",
+        "current_weight",
+        "up_fraction_20d",
+        "median_volatility_20d",
+        "median_momentum_20d",
+        "p_calm",
+        "p_stress",
+        "spy_return_20d",
+        "vix_level",
+        "vix_change_5d",
+        "current_cash"
+      ],
+      "full_minus_news_tone": [
+        "momentum_5d",
+        "momentum_20d",
+        "momentum_12_1",
+        "volatility_20d",
+        "volatility_63d",
+        "downside_volatility_20d",
+        "drawdown_63d",
+        "relative_volume",
+        "log_dollar_volume",
+        "illiquidity_20d",
+        "universe_beta_126d",
+        "universe_correlation_126d",
+        "log_article_count",
+        "news_recency",
+        "news_dispersion",
+        "news_confidence",
+        "log_news_source_count",
+        "has_news",
+        "current_weight",
+        "up_fraction_20d",
+        "median_volatility_20d",
+        "median_momentum_20d",
+        "fraction_with_news",
+        "p_calm",
+        "p_stress",
+        "spy_return_20d",
+        "vix_level",
+        "vix_change_5d",
+        "current_cash"
+      ]
+    },
+    "by_block_weeks": {
+      "4": {
+        "canonical_inputs": {
+          "mean": 4.940896858749524,
+          "observed_gap": 22.810479641847845,
+          "lower_bound": 0.0,
+          "upper_bound": 53.011951777712376
+        },
+        "full": {
+          "mean": 5.91763299470518,
+          "observed_gap": 21.83374350589219,
+          "lower_bound": 0.0,
+          "upper_bound": 51.10955071159977
+        },
+        "full_minus_news": {
+          "mean": 27.75137650059737,
+          "observed_gap": 0.0,
+          "lower_bound": 0.0,
+          "upper_bound": 23.619833698713265
+        },
+        "full_minus_news_tone": {
+          "mean": 24.51521953730935,
+          "observed_gap": 3.236156963288021,
+          "lower_bound": 0.0,
+          "upper_bound": 30.092147625289307
+        }
+      },
+      "8": {
+        "canonical_inputs": {
+          "mean": 4.940896858749524,
+          "observed_gap": 22.810479641847845,
+          "lower_bound": 0.0,
+          "upper_bound": 52.272198684562184
+        },
+        "full": {
+          "mean": 5.91763299470518,
+          "observed_gap": 21.83374350589219,
+          "lower_bound": 0.0,
+          "upper_bound": 49.7148222103023
+        },
+        "full_minus_news": {
+          "mean": 27.75137650059737,
+          "observed_gap": 0.0,
+          "lower_bound": 0.0,
+          "upper_bound": 22.55880359967564
+        },
+        "full_minus_news_tone": {
+          "mean": 24.51521953730935,
+          "observed_gap": 3.236156963288021,
+          "lower_bound": 0.0,
+          "upper_bound": 29.031117526251684
+        }
+      },
+      "13": {
+        "canonical_inputs": {
+          "mean": 4.940896858749524,
+          "observed_gap": 22.810479641847845,
+          "lower_bound": 0.0,
+          "upper_bound": 54.7334586070361
+        },
+        "full": {
+          "mean": 5.91763299470518,
+          "observed_gap": 21.83374350589219,
+          "lower_bound": 0.0,
+          "upper_bound": 49.62864377825187
+        },
+        "full_minus_news": {
+          "mean": 27.75137650059737,
+          "observed_gap": 0.0,
+          "lower_bound": 0.0,
+          "upper_bound": 22.83756192486408
+        },
+        "full_minus_news_tone": {
+          "mean": 24.51521953730935,
+          "observed_gap": 3.236156963288021,
+          "lower_bound": 0.0,
+          "upper_bound": 29.309875851440122
+        }
+      }
+    },
+    "possible_best_at_eight_weeks": [
+      "canonical_inputs",
+      "full",
+      "full_minus_news",
+      "full_minus_news_tone"
+    ],
+    "simplicity_performance_frontier_at_eight_weeks": [
+      {
+        "candidate": "canonical_inputs",
+        "features": 16,
+        "required_tolerance": 52.272198684562184
+      },
+      {
+        "candidate": "full_minus_news",
+        "features": 22,
+        "required_tolerance": 22.55880359967564
+      }
+    ]
+  }
+}
