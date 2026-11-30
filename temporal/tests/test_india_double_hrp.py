@@ -28,8 +28,8 @@ from temporalio import activity
 
 from models import (
     HRPAllocationResponse,
+    RankBandTopNResponse,
     RecordFinalWeightsResponse,
-    StickyTopNResponse,
     WeeklyReportEmailResponse,
     WeeklySummaryResponse,
 )
@@ -77,15 +77,17 @@ def mock_stage2():
 def mock_sticky_cold_start():
     """Cold-start sticky response: byte-equivalent to the legacy top-15."""
     selected = [f"SYM{i}.NS" for i in range(15)]
-    return StickyTopNResponse(
+    return RankBandTopNResponse(
         selected=selected,
         reasons={s: "top_rank" for s in selected},
         kept_count=0,
         fillers_count=15,
         evicted_from_previous={},
         previous_year_week_used=None,
-        universe="halal_india_double_hrp",
+        universe="halal_india_double_hrp_rank_band",
         year_week="202618",
+        top_n=15,
+        hold_threshold=25,
     )
 
 
@@ -95,15 +97,17 @@ def mock_sticky_steady_state():
     selected = [f"SYM{i}.NS" for i in range(15)]
     reasons = {f"SYM{i}.NS": "sticky" for i in range(12)}
     reasons.update({f"SYM{i}.NS": "top_rank" for i in range(12, 15)})
-    return StickyTopNResponse(
+    return RankBandTopNResponse(
         selected=selected,
         reasons=reasons,
         kept_count=12,
         fillers_count=3,
         evicted_from_previous={"SYM18.NS": "rank_dropped"},
         previous_year_week_used="202617",
-        universe="halal_india_double_hrp",
+        universe="halal_india_double_hrp_rank_band",
         year_week="202618",
+        top_n=15,
+        hold_threshold=25,
     )
 
 
@@ -111,8 +115,10 @@ def mock_sticky_steady_state():
 def mock_record_final():
     return RecordFinalWeightsResponse(
         rows_updated=15,
-        universe="halal_india_double_hrp",
+        universe="halal_india_double_hrp_rank_band",
         year_week="202618",
+        top_n=15,
+        hold_threshold=25,
     )
 
 
@@ -151,6 +157,7 @@ def _make_double_hrp_activities(
     record_final_calls=None,
     summary_calls=None,
     email_calls=None,
+    legacy_selection=False,
 ):
     """Build mock activities for IndiaDoubleHRPWorkflow."""
 
@@ -172,7 +179,9 @@ def _make_double_hrp_activities(
             return stage1
         return stage2
 
-    @activity.defn(name="select_sticky_top_n")
+    @activity.defn(
+        name="select_sticky_top_n" if legacy_selection else "select_rank_band_top_n"
+    )
     def mock_select_sticky(
         stage1_arg,
         universe,
@@ -191,6 +200,7 @@ def _make_double_hrp_activities(
                     "run_id": run_id,
                     "top_n": top_n,
                     "threshold": threshold,
+                    "scores": stage1_arg,
                 }
             )
         return sticky
@@ -427,9 +437,9 @@ class TestIndiaDoubleHRPPartitionIsolation:
         # "halal_new" would corrupt those strategies' sticky carry-sets;
         # see brain_api.core.strategy_partitions.
         assert len(sticky_calls) == 1
-        assert sticky_calls[0]["universe"] == "halal_india_double_hrp"
+        assert sticky_calls[0]["universe"] == "halal_india_double_hrp_rank_band"
         assert sticky_calls[0]["top_n"] == 15
-        assert sticky_calls[0]["threshold"] == 1.0
+        assert sticky_calls[0]["threshold"] == 25
         # year_week must be ISO 'YYYYWW' (6 chars) -- matches sibling
         # workflows so prior-week reads align across reruns.
         assert len(sticky_calls[0]["year_week"]) == 6
@@ -438,7 +448,7 @@ class TestIndiaDoubleHRPPartitionIsolation:
         # sticky call. If either drifts, next week's sticky read finds an
         # empty final_set and degrades to a cold start (silent drift).
         assert len(record_final_calls) == 1
-        assert record_final_calls[0]["universe"] == "halal_india_double_hrp"
+        assert record_final_calls[0]["universe"] == "halal_india_double_hrp_rank_band"
         assert record_final_calls[0]["n_weights"] == 15
         assert record_final_calls[0]["year_week"] == sticky_calls[0]["year_week"]
 

@@ -7,6 +7,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from jinja2 import Environment, FileSystemLoader, TemplateNotFound
 
+from brain_api.core.sticky_selection import rank_by_score
 from brain_api.routes.allocation import HRPAllocationResponse
 
 from .gmail import GmailConfigError, send_html_email
@@ -153,9 +154,15 @@ def _double_hrp_email_context(request: DoubleHRPEmailRequest) -> dict:
         else None
     )
     paper_allocation = getattr(request, "paper_allocation", None)
+    stage1 = request.stage1.model_dump()
+    if request.hold_threshold is not None and request.stage1.percentage_weights:
+        stage1["percentage_weights"] = {
+            symbol: weight
+            for symbol, _, weight in rank_by_score(request.stage1.percentage_weights)
+        }
     return {
         "summary": request.summary,
-        "stage1": request.stage1.model_dump(),
+        "stage1": stage1,
         "stage2": request.stage2.model_dump(),
         "paper_allocation": paper_allocation,
         "universe": request.universe,
@@ -167,6 +174,7 @@ def _double_hrp_email_context(request: DoubleHRPEmailRequest) -> dict:
         "fillers_count": request.fillers_count,
         "previous_year_week_used": request.previous_year_week_used,
         "stickiness_threshold_pp": request.stickiness_threshold_pp,
+        "hold_threshold": request.hold_threshold,
         "order_results": order_results,
         "skipped": getattr(request, "skipped", False),
         "prior_allocation": prior_allocation,

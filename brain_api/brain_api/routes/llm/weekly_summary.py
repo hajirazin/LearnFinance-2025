@@ -6,6 +6,8 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException
 from jinja2 import Environment, FileSystemLoader, TemplateNotFound
 
+from brain_api.core.sticky_selection import rank_by_score
+
 from .models import (
     AlphaHRPSummaryRequest,
     DoubleHRPSummaryRequest,
@@ -244,8 +246,14 @@ def _render_double_hrp_summary(
             detail=f"Template not found: {template_name}",
         ) from e
 
+    stage1 = request.stage1.model_dump()
+    if request.hold_threshold is not None and request.stage1.percentage_weights:
+        stage1["percentage_weights"] = {
+            symbol: weight
+            for symbol, _, weight in rank_by_score(request.stage1.percentage_weights)
+        }
     prompt = template.render(
-        stage1=request.stage1.model_dump(),
+        stage1=stage1,
         stage2=request.stage2.model_dump(),
         universe=request.universe,
         top_n=request.top_n,
@@ -253,6 +261,7 @@ def _render_double_hrp_summary(
         fillers_count=request.fillers_count,
         previous_year_week_used=request.previous_year_week_used,
         stickiness_threshold_pp=request.stickiness_threshold_pp,
+        hold_threshold=request.hold_threshold,
     )
 
     logger.debug(f"Generated {log_label} prompt length: {len(prompt)} chars")
@@ -288,9 +297,9 @@ def generate_us_double_hrp_summary(
     request: USDoubleHRPSummaryRequest,
     provider: LLMProvider = Depends(get_llm_provider),
 ) -> WeeklySummaryResponse:
-    """Generate an LLM summary of US Double HRP with weight-band sticky.
+    """Generate an LLM summary of US Double HRP with the executed retention policy.
 
-    Stage 1 screens the full halal_new universe; weight-band sticky keeps
+    Stage 1 screens the full halal_new universe; rank-band retention keeps
     week-over-week stable picks; Stage 2 re-allocates the resulting 15
     stocks. The summary frames the choice in terms of US paper trading
     via the dhrp Alpaca account.
@@ -311,7 +320,7 @@ def generate_us_alpha_hrp_summary(
     """Generate an LLM summary of US Alpha-HRP weekly results.
 
     Stage 1 is PatchTST predicted weekly returns over halal_new (alpha
-    screen); rank-band sticky selection picks 15 with K_hold=20; Stage 2
+    screen); rank-band sticky selection picks 15 with K_hold=25; Stage 2
     HRP risk-parity sizes the chosen names. The summary frames the
     alpha-then-risk pipeline for the human reviewer of the ``hrp``
     Alpaca paper account.
@@ -330,10 +339,10 @@ def generate_india_double_hrp_summary(
     request: IndiaDoubleHRPSummaryRequest,
     provider: LLMProvider = Depends(get_llm_provider),
 ) -> WeeklySummaryResponse:
-    """Generate an LLM summary of India Double HRP with weight-band sticky.
+    """Generate an LLM summary of India Double HRP with the executed retention policy.
 
-    Stage 1 screens the full Nifty Shariah 500 universe; weight-band
-    sticky keeps week-over-week stable picks; Stage 2 re-allocates the
+    Stage 1 screens the full Nifty Shariah 500 universe; rank-band
+    retention keeps week-over-week stable picks; Stage 2 re-allocates the
     resulting 15 stocks. The summary frames the choice in terms of
     paper-only NSE India tracking (no broker).
     """

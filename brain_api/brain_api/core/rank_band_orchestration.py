@@ -1,7 +1,7 @@
 """Two-stage rank-band selection orchestration (read-previous + select + persist).
 
 This module is the I/O glue for the **two-stage** rank-band path used by
-``/allocation/rank-band-top-n`` (US Alpha-HRP, India Alpha-HRP). It sits
+``/allocation/rank-band-top-n`` (US/India Alpha-HRP and Double HRP). It sits
 on top of:
 
 - :func:`brain_api.core.sticky_selection.select_with_rank_band` -- math.
@@ -43,6 +43,7 @@ from brain_api.core.sticky_selection import (
     rank_by_score,
     select_with_rank_band,
 )
+from brain_api.core.strategy_partitions import DOUBLE_HRP_LEGACY_PARTITIONS
 from brain_api.storage.sticky_history import StickyHistoryRepository, WeightRow
 
 StageOneColumn = Literal["initial_allocation_pct", "signal_score"]
@@ -66,8 +67,8 @@ def persist_stage1_rows(
     ``select_rank_band_top_n_endpoint`` (rank-band). The two endpoints
     differ only in *which* Stage 1 column the signal lands in
     (``initial_allocation_pct`` for HRP weights vs ``signal_score`` for
-    raw forecast scores). Both are exclusive -- rows persist with exactly
-    one of the two columns populated, never both, never neither.
+    raw forecast scores), regardless of retention policy. Rows persist with
+    exactly one of the two columns populated, never both, never neither.
 
     Math/DDD note: ``rank_by_score`` is used here even though the
     weight-band primitive does NOT use rank-based math internally. For
@@ -105,6 +106,7 @@ def select_rank_band_with_persistence(
     current_scores: dict[str, float],
     top_n: int,
     hold_threshold: int,
+    stage1_column: StageOneColumn = "signal_score",
 ) -> tuple[SelectionResult, str | None]:
     """Read previous final set, run rank-band, persist Stage 1 rows.
 
@@ -124,6 +126,7 @@ def select_rank_band_with_persistence(
         current_scores: Symbol -> numeric signal for THIS round.
         top_n: K_in (entry threshold).
         hold_threshold: K_hold (retention threshold). Must be >= top_n.
+        stage1_column: HRP weight percentages or raw forecast scores for audit.
 
     Returns:
         ``(selection_result, previous_year_week_used)`` where the second
@@ -136,6 +139,15 @@ def select_rank_band_with_persistence(
             silent fallback to top-N -- the rank-band contract is
             strict on inputs.
     """
+    # Validate before bootstrap can write any historical evidence.
+    rank_by_score(current_scores)
+    if top_n < 1 or hold_threshold < top_n:
+        raise ValueError("hold_threshold must be >= top_n >= 1")
+    if stage1_column not in ("signal_score", "initial_allocation_pct"):
+        raise ValueError(f"Unknown Stage 1 column: {stage1_column}")
+    legacy = DOUBLE_HRP_LEGACY_PARTITIONS.get(universe)
+    if legacy is not None:
+        repo.bootstrap_from_legacy(legacy, universe, year_week)
     previous = repo.read_previous_final_set(
         universe=universe,
         current_year_week=year_week,
@@ -159,7 +171,7 @@ def select_rank_band_with_persistence(
         signals=current_scores,
         selected_set=set(result.selected),
         selection_reasons=result.reasons,
-        column="signal_score",
+        column=stage1_column,
     )
 
     return result, previous_year_week_used

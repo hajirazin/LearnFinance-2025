@@ -7,7 +7,7 @@ Pipeline (Monday weekly, ``hrp`` Alpaca paper account):
 1. Phase 1: PatchTST batch inference across the full halal_new universe
    (~410 symbols) -> {symbol -> predicted_weekly_return_pct}.
 1.5. Phase 1.5: Rank-band sticky selection
-   (``universe='halal_new_alpha'``, K_in=15, K_hold=20) -> 15 chosen
+   (``universe='halal_new_alpha'``, K_in=15, K_hold=25) -> 15 chosen
    symbols. Persists score rows in sticky_history.db so next week's
    selection has a basis for stickiness.
 2. Phase 2: HRP allocation (``lookback_days=252``) on the 15 selected
@@ -36,7 +36,7 @@ universe. Both run weekly to support side-by-side comparison.
 """
 
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 
 from temporalio import workflow
@@ -97,7 +97,7 @@ class UsAlphaHrpStrategyParams:
     sticky_partition: str = "halal_new_alpha"
     stage2_lookback_days: int = 252
     top_n: int = 15  # K_in (entry threshold)
-    hold_threshold: int = 20  # K_hold (sticky retention threshold)
+    hold_threshold: int = 25  # K_hold (sticky retention threshold)
 
 
 # Default parameters for the production schedule. Tests / experiments
@@ -111,6 +111,8 @@ class USAlphaHRPWorkflow:
     @workflow.run
     async def run(self) -> dict:
         params = DEFAULT_STRATEGY_PARAMS
+        if not workflow.patched("weekly-hrp-top25-retention-v1"):
+            params = replace(params, hold_threshold=20)
         now_ist = in_ist(workflow.now())
         as_of_date = now_ist.date().isoformat()
         # ISO year-week 'YYYYWW'; %G%V is correct across year boundaries

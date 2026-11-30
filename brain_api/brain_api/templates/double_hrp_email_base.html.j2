@@ -1,38 +1,7 @@
-{# Shared base for Double-HRP weekly email reports (US + India).
-
-Owns the math-aware sections that must be identical across markets:
-
-* Stage 1 top-25 HRP-weight table -- including the greying logic that
-  visually separates the K=top_n "actually picked" zone from the
-  ranks 16-25 "context only" zone. The greying is math-aware on
-  Double HRP because both markets share the same K_in (= top_n)
-  weight-band sticky selector; visualising the cut consistently
-  across markets is what makes weekly comparison trustworthy.
-* Sticky selection block -- kept_count, fillers_count, previous_year_week_used.
-  Phrasing is weight-band specific ("weight moved < threshold_pp") to
-  distinguish from the rank-band block in alpha_hrp_email_base.html.j2.
-  The two selectors are different math primitives per AGENTS.md rule #2;
-  the two base templates are sibling families, not a unified family.
-* Stage 2 HRP allocation table with running total -- one
-  implementation, no drift across markets.
-* Order execution block -- only renders when ``order_results`` is
-  provided (US Alpaca path); silently empty for India.
-* Skipped notice -- only renders when ``skipped`` is true (US open
-  orders gate); India never sets this.
-
-Children only override colour palette + market copy:
-
-* {% block strategy_primary %} / {% block strategy_primary_bg %} /
-  {% block strategy_header_bg %} / {% block summary_grad_start %} /
-  {% block summary_grad_end %} -- colours
-* {% block document_title %} / {% block strategy_label %} -- copy
-* {% block skipped_notice %} -- US only (India relies on the default
-  empty block)
-* {% block order_execution_heading %} -- US only
-
-The chrome (HTML head, body wrapper, footer scaffolding) comes from
-``us_report_base.html.j2``. That base name is historical; it is
-universe-agnostic. #}
+{# Shared Double HRP reporting for covariance-based Stage 1 weights.
+New executions use rank-band retention; legacy payloads without hold_threshold
+retain percentage-point wording. Alpha-HRP remains a separate forecast family.
+#}
 {% extends "us_report_base.html.j2" %}
 
 {# ---- Strategy palette (default = US purple; India overrides) ---- #}
@@ -58,7 +27,7 @@ universe-agnostic. #}
     <strong>Target Week:</strong> {{ target_week_start }} &rarr; {{ target_week_end }} &nbsp;|&nbsp;
     <strong>As-of Date:</strong> {{ as_of_date }} &nbsp;|&nbsp;
     <strong>Universe:</strong> {{ universe }} &nbsp;|&nbsp;
-    <strong>Strategy:</strong> Two-stage HRP + weight-band sticky (screen {{ stage1.symbols_used }} &rarr; top {{ top_n }})
+    <strong>Strategy:</strong> Two-stage HRP + {% if hold_threshold %}rank-band sticky (K_in={{ top_n }}, K_hold={{ hold_threshold }}){% else %}weight-band sticky{% endif %} (screen {{ stage1.symbols_used }} &rarr; top {{ top_n }})
   </div>
 {% endblock %}
 
@@ -120,36 +89,24 @@ universe-agnostic. #}
   {% include "_prior_allocation_block.html.j2" %}
 {% endblock %}
 
-{# ---- Sticky selection (kept/fillers/prev-week, weight-band phrasing).
-
-       Phrasing differs from alpha_hrp_email_base.html.j2's sticky block
-       on purpose: weight-band sticky retains a stock when its Stage 1
-       HRP weight moved by less than ``stickiness_threshold_pp`` (1.0pp
-       by policy), whereas rank-band sticky retains a stock while its
-       rank stays inside K_hold. Conflating the two would mislead the
-       reader on what produced the carry-set. #}
+{# Retention wording must describe the policy used by this execution. #}
 {% block sticky %}
   <div style="margin-bottom: 24px; padding: 16px; background-color: {{ self.sticky_primary_bg() }}; border-radius: 8px; border-left: 4px solid {{ self.sticky_primary() }};">
-    <h3 style="margin-top: 0; color: {{ self.sticky_text() }};">Weight-band Sticky Selection</h3>
+    <h3 style="margin-top: 0; color: {{ self.sticky_text() }};">{% if hold_threshold %}Rank-band{% else %}Weight-band{% endif %} Sticky Selection</h3>
     <p style="margin: 0; font-size: 14px; color: {{ self.sticky_text_dim() }};">
-      Kept from prior week (Stage 1 weight moved &lt; {{ "%.1f" | format(stickiness_threshold_pp) }}pp): <strong>{{ kept_count }}</strong> &nbsp;|&nbsp;
-      New top-weight fillers this week: <strong>{{ fillers_count }}</strong> &nbsp;|&nbsp;
+      Kept from prior week ({% if hold_threshold %}Stage 1 HRP weight rank &le; K_hold={{ hold_threshold }}{% else %}Stage 1 weight moved &lt; {{ "%.1f" | format(stickiness_threshold_pp) }}pp{% endif %}): <strong>{{ kept_count }}</strong> &nbsp;|&nbsp;
+      {% if previous_year_week_used %}New top-weight fillers this week{% else %}Initial top-weight selections{% endif %}: <strong>{{ fillers_count }}</strong> &nbsp;|&nbsp;
       Prior week compared: <strong>{{ previous_year_week_used or "(cold start)" }}</strong>
     </p>
   </div>
 {% endblock %}
 
-{# ---- Stage 1 top-25 HRP weight table.
-
-       Greying past top_n is a math-aware visualisation: rows with
-       rank <= top_n are this week's actual picks (the K_in entry
-       zone for sticky); rows with rank > top_n are shown for context
-       only and are visually demoted. Both markets MUST agree on this
-       rule or comparison reports become misleading. #}
+{# Stage 1 rank context: entry ranks 1..top_n, retention through K_hold. #}
 {% block stage1 %}
   <div style="margin-bottom: 24px;">
     <h3 style="color: #374151; border-bottom: 2px solid {{ self.strategy_primary() }}; padding-bottom: 8px;">Stage 1: Screening (Top 25 from {{ stage1.symbols_used }})</h3>
-    <p style="color: #6b7280; font-size: 14px;">Lookback: {{ stage1.lookback_days }} trading days (~{{ (stage1.lookback_days / 252) | round(1) }}yr) | Excluded: {{ stage1.symbols_excluded | length }} symbols | Final {{ top_n }} chosen via weight-band sticky (see Stage 2)</p>
+    <p style="color: #6b7280; font-size: 14px;">Lookback: {{ stage1.lookback_days }} trading days (~{{ (stage1.lookback_days / 252) | round(1) }}yr) | Excluded: {{ stage1.symbols_excluded | length }} symbols | Final {{ top_n }} chosen via {% if hold_threshold %}rank-band sticky (K_in={{ top_n }}, K_hold={{ hold_threshold }}){% else %}weight-band sticky{% endif %} (see Stage 2)</p>
+    {% if hold_threshold %}<p style="font-size: 13px;">Ranks 1&ndash;{{ top_n }} are the entry zone; ranks {{ top_n + 1 }}&ndash;{{ hold_threshold }} remain eligible for retention. Final holdings are shown in Stage 2.</p>{% endif %}
     <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px;">
       <thead>
         <tr style="background-color: {{ self.strategy_primary_bg() }};">
@@ -243,7 +200,7 @@ universe-agnostic. #}
   </div>
 {% endblock %}
 
-{% block footer_signature %}Generated by LearnFinance-2025 | Double HRP (Two-Stage Risk Parity) + Weight-band Sticky Selection{% endblock %}
+{% block footer_signature %}Generated by LearnFinance-2025 | Double HRP (Two-Stage Risk Parity) + {% if hold_threshold %}Rank-band{% else %}Weight-band{% endif %} Sticky Selection{% endblock %}
 
 {# Override the parent footer to swap "Alpaca Paper Trading" for a
    market-specific trading note, so India ("paper-only, no broker")

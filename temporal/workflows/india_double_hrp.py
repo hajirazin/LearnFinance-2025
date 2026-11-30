@@ -1,35 +1,9 @@
-"""India Double HRP workflow with weight-band sticky selection.
+"""India Double HRP: 756-day HRP screen -> rank-band top 15 -> 252-day HRP.
 
-Two-stage Hierarchical Risk Parity over the Nifty Shariah 500 NSE
-universe (~210 stocks), with a brain_api-side sticky-selection layer
-that retains last week's holdings whose Stage 1 weight moved by less
-than ``STICKINESS_THRESHOLD_PP`` absolute percentage points.
-
-Phase ordering (mirrors :class:`USDoubleHRPWorkflow` minus the Alpaca
-order-execution legs because India is paper-only with no broker):
-
-0. Fetch the full Nifty Shariah 500 universe.
-1. Stage 1 HRP: ``allocate_hrp(all_symbols, 756d)``.
-1.5. ``select_sticky_top_n``: persists Stage 1 weights against the
-     ``halal_india_double_hrp`` partition and applies the weight-band
-     against last week's final 15 -> chosen 15 symbols.
-2. Stage 2 HRP: ``allocate_hrp(sticky.selected, 252d)``.
-2.5. ``record_final_weights``: writes Stage 2 weights back into Stage 1
-     history rows so next week's sticky read sees the actually-held set.
-3. ``generate_double_hrp_summary`` (LLM, with sticky context).
-4. ``send_double_hrp_email`` (HTML report, with sticky context).
-
-Math correctness invariant: Stage 2 HRP MUST run on
-``sticky.selected``, not on the raw top-N by Stage 1 weight, so the
-final weights are mathematically consistent with the chosen symbols.
-Stickiness only affects *selection*, never the final allocation math.
-
-Sticky-history isolation: this workflow MUST use the
-``halal_india_double_hrp`` partition (see
-:mod:`brain_api.core.strategy_partitions`). Reusing
-``halal_india_alpha`` would corrupt the rank-band carry-set used by
-:class:`IndiaWeeklyAllocationWorkflow`; reusing ``halal_new`` would
-mix US carry-state into India.
+New executions retain prior holdings through Stage 1 weight rank 25.
+Dedicated rank-band history is bootstrapped from completed legacy history;
+old 1pp activities/partitions remain available for recorded workflow replay.
+India remains paper-only with no broker.
 """
 
 from datetime import timedelta
@@ -46,6 +20,7 @@ with workflow.unsafe.imports_passed_through():
         allocate_hrp,
         get_previous_final_allocation,
         record_final_weights,
+        select_rank_band_top_n,
         select_sticky_top_n,
     )
     from activities.reporting import (
@@ -67,7 +42,9 @@ SELECT_PARTITION = "halal_india_double_hrp"
 STAGE1_LOOKBACK = 756  # ~3 years (full universe screening)
 STAGE2_LOOKBACK = 252  # ~1 year (final allocation on chosen 15)
 TOP_N = 15
-STICKINESS_THRESHOLD_PP = 1.0
+HOLD_THRESHOLD = 25
+RANK_BAND_PARTITION = "halal_india_double_hrp_rank_band"
+STICKINESS_THRESHOLD_PP = 1.0  # Legacy replay only.
 PAPER_NAV_INR = 1_000_000.0
 
 
@@ -75,6 +52,9 @@ PAPER_NAV_INR = 1_000_000.0
 class IndiaDoubleHRPWorkflow:
     @workflow.run
     async def run(self) -> dict:
+        rank_band = workflow.patched("weekly-hrp-top25-retention-v1")
+        partition = RANK_BAND_PARTITION if rank_band else SELECT_PARTITION
+        report_hold_args = [HOLD_THRESHOLD] if rank_band else []
         now_ist = in_ist(workflow.now())
         as_of_date = now_ist.date().isoformat()
         # ISO year-week 'YYYYWW'; %G%V is correct across year boundaries.
@@ -113,20 +93,17 @@ class IndiaDoubleHRPWorkflow:
             f"{len(stage1.symbols_excluded)} excluded"
         )
 
-        # Phase 1.5: Weight-band sticky selection on the
-        # halal_india_double_hrp partition (distinct from
-        # halal_india_alpha by mathematical requirement -- different
-        # selector primitive, see brain_api.core.strategy_partitions).
+        # Rank-based retention on the dedicated Double HRP history partition.
         sticky = await workflow.execute_activity(
-            select_sticky_top_n,
+            select_rank_band_top_n if rank_band else select_sticky_top_n,
             args=[
-                stage1,
-                SELECT_PARTITION,
+                stage1.percentage_weights if rank_band else stage1,
+                partition,
                 year_week,
                 as_of_date,
                 run_id,
                 TOP_N,
-                STICKINESS_THRESHOLD_PP,
+                HOLD_THRESHOLD if rank_band else STICKINESS_THRESHOLD_PP,
             ],
             start_to_close_timeout=ACTIVITY_TIMEOUT,
             retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
@@ -151,7 +128,7 @@ class IndiaDoubleHRPWorkflow:
         # read can see which stocks were *actually* held.
         await workflow.execute_activity(
             record_final_weights,
-            args=[SELECT_PARTITION, year_week, stage2.percentage_weights],
+            args=[partition, year_week, stage2.percentage_weights],
             start_to_close_timeout=ACTIVITY_TIMEOUT,
             retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
         )
@@ -165,19 +142,20 @@ class IndiaDoubleHRPWorkflow:
         )
 
         # Phase 3: AI summary (with sticky context so the prompt can
-        # describe weight-band stability vs prior week).
+        # describe the actual retention policy and prior-week selection).
         summary = await workflow.execute_activity(
             generate_double_hrp_summary,
             args=[
                 stage1,
                 stage2,
-                SELECT_PARTITION,
+                "nifty_shariah_500" if rank_band else SELECT_PARTITION,
                 TOP_N,
                 sticky.kept_count,
                 sticky.fillers_count,
                 sticky.previous_year_week_used,
                 STICKINESS_THRESHOLD_PP,
-            ],
+            ]
+            + report_hold_args,
             start_to_close_timeout=ACTIVITY_TIMEOUT,
             retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
         )
@@ -187,7 +165,7 @@ class IndiaDoubleHRPWorkflow:
         # (no live broker drift to worry about).
         prior_final = await workflow.execute_activity(
             get_previous_final_allocation,
-            args=[SELECT_PARTITION, year_week],
+            args=[partition, year_week],
             start_to_close_timeout=ACTIVITY_TIMEOUT,
             retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
         )
@@ -208,7 +186,7 @@ class IndiaDoubleHRPWorkflow:
                 summary,
                 stage1,
                 stage2,
-                SELECT_PARTITION,
+                "nifty_shariah_500" if rank_band else SELECT_PARTITION,
                 TOP_N,
                 target_week_start,
                 target_week_end,
@@ -219,7 +197,8 @@ class IndiaDoubleHRPWorkflow:
                 STICKINESS_THRESHOLD_PP,
                 prior_allocation,
                 paper_allocation,
-            ],
+            ]
+            + report_hold_args,
             start_to_close_timeout=ACTIVITY_TIMEOUT,
             retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
         )

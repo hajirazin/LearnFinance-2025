@@ -14,7 +14,7 @@ notice blocks are overridden here. #}
     <strong>Target Week:</strong> {{ target_week_start }} &rarr; {{ target_week_end }} &nbsp;|&nbsp;
     <strong>As-of Date:</strong> {{ as_of_date }} &nbsp;|&nbsp;
     <strong>Universe:</strong> {{ universe }} &nbsp;|&nbsp;
-    <strong>Strategy:</strong> Two-stage HRP + weight-band sticky (screen {{ stage1.symbols_used }} &rarr; top {{ top_n }})
+    <strong>Strategy:</strong> Two-stage HRP + {% if hold_threshold %}rank-band sticky (K_in={{ top_n }}, K_hold={{ hold_threshold }}){% else %}weight-band sticky{% endif %} (screen {{ stage1.symbols_used }} &rarr; top {{ top_n }})
   </div>
 {% endblock %}
 

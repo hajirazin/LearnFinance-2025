@@ -256,16 +256,9 @@ def generate_double_hrp_summary(
     fillers_count: int = 0,
     previous_year_week_used: str | None = None,
     stickiness_threshold_pp: float = 1.0,
+    hold_threshold: int | None = None,
 ) -> WeeklySummaryResponse:
-    """Generate LLM summary of India Double HRP two-stage allocation.
-
-    Sticky outcome (kept_count, fillers_count, previous_year_week_used,
-    stickiness_threshold_pp) is forwarded so the prompt can describe
-    weight-band stability across weeks. Defaults match a cold-start run
-    so legacy callers without sticky data still get a renderable
-    summary, though those defaults misrepresent reality and should be
-    replaced by real workflow values.
-    """
+    """Report rank retention when hold_threshold is set; otherwise legacy pp."""
     logger.info("Generating India Double HRP LLM summary...")
     with get_client() as client:
         response = client.post(
@@ -279,6 +272,7 @@ def generate_double_hrp_summary(
                 "fillers_count": fillers_count,
                 "previous_year_week_used": previous_year_week_used,
                 "stickiness_threshold_pp": stickiness_threshold_pp,
+                "hold_threshold": hold_threshold,
             },
         )
         response.raise_for_status()
@@ -306,20 +300,9 @@ def send_double_hrp_email(
     stickiness_threshold_pp: float = 1.0,
     prior_allocation: PriorAllocation | None = None,
     paper_allocation: PaperAllocationResponse | None = None,
+    hold_threshold: int | None = None,
 ) -> WeeklyReportEmailResponse:
-    """Send India Double HRP report email (both stages + sticky + AI summary).
-
-    Sticky outcome counts are forwarded so the email's "Weight-band
-    Sticky Selection" block matches the workflow's actual rank churn
-    against the prior week. Cold-start defaults render as
-    ``"(cold start)"`` in the template.
-
-    ``prior_allocation`` is sourced from the prior-week DB row
-    (paper-only, so DB == reality) by the workflow.
-
-    ``paper_allocation`` contains the whole-share conversion of the
-    Stage 2 weights for display in the email table.
-    """
+    """Send India allocation, prior holdings and the executed retention policy."""
     logger.info("Sending India Double HRP report email...")
     with get_client() as client:
         response = client.post(
@@ -337,6 +320,7 @@ def send_double_hrp_email(
                 "fillers_count": fillers_count,
                 "previous_year_week_used": previous_year_week_used,
                 "stickiness_threshold_pp": stickiness_threshold_pp,
+                "hold_threshold": hold_threshold,
                 "prior_allocation": prior_allocation.model_dump()
                 if prior_allocation is not None
                 else None,
@@ -361,6 +345,7 @@ def generate_us_double_hrp_summary(
     fillers_count: int = 0,
     previous_year_week_used: str | None = None,
     stickiness_threshold_pp: float = 1.0,
+    hold_threshold: int | None = None,
 ) -> WeeklySummaryResponse:
     """Generate LLM summary of US Double HRP two-stage allocation.
 
@@ -381,6 +366,7 @@ def generate_us_double_hrp_summary(
                 "fillers_count": fillers_count,
                 "previous_year_week_used": previous_year_week_used,
                 "stickiness_threshold_pp": stickiness_threshold_pp,
+                "hold_threshold": hold_threshold,
             },
         )
         response.raise_for_status()
@@ -409,6 +395,7 @@ def send_us_double_hrp_email(
     skipped: bool = False,
     order_details: list[OrderDetail] | None = None,
     prior_allocation: PriorAllocation | None = None,
+    hold_threshold: int | None = None,
 ) -> WeeklyReportEmailResponse:
     """Send US Double HRP report email.
 
@@ -435,6 +422,7 @@ def send_us_double_hrp_email(
         "fillers_count": fillers_count,
         "previous_year_week_used": previous_year_week_used,
         "stickiness_threshold_pp": stickiness_threshold_pp,
+        "hold_threshold": hold_threshold,
         "skipped": skipped,
         "prior_allocation": (
             prior_allocation.model_dump() if prior_allocation is not None else None

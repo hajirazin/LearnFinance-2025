@@ -30,19 +30,23 @@ Analyze a two-stage "Double HRP" (Hierarchical Risk Parity) portfolio allocation
 
 ## Strategy Overview
 - **Stage 1 (Screening)**: HRP was run on the full {{ universe }} universe ({{ stage1.symbols_used }} stocks survived data filters) using a {{ stage1.lookback_days }}-day lookback (~{{ (stage1.lookback_days / 252) | round(1) }} years).
+{% if hold_threshold %}
+- **Rank-band sticky selection**: Rank Stage 1 HRP weights descending. Select {{ top_n }} stocks with K_in={{ top_n }} and K_hold={{ hold_threshold }}. Retain previous holdings while their current rank is <= K_hold; fill remaining slots from the highest-ranked non-held names. These are covariance-based HRP weights, not return forecasts. The band controls membership; Stage 2 recalculates final weights.
+{% else %}
 - **Weight-band sticky selection**: From those Stage 1 weights, a rebalance-band primitive picks the final {{ top_n }} stocks. Stocks held last week whose Stage 1 weight moved less than {{ "%.1f" | format(stickiness_threshold_pp) }}pp are retained even if their rank slipped; remaining slots are filled by top current-week weight. Goal: lower turnover and sticky-selection-driven friction without sacrificing risk parity.
+{% endif %}
 - **Stage 2 (Final Allocation)**: HRP was re-run on only those {{ top_n }} stocks using a {{ stage2.lookback_days }}-day lookback (~{{ (stage2.lookback_days / 252) | round(1) }} year).
 - As-of Date: {{ stage2.as_of_date }}
 {% block strategy_overview_extras %}{% endblock %}
 
 ## Stage 1: Screening Results (top 25 by Stage 1 weight)
-Showing the top 25 from Stage 1 so you can see context beyond the {{ top_n }} that were actually picked. Weight-band sticky retained {{ kept_count }} of last week's holdings and filled {{ fillers_count }} slots from this week's highest current-week weights.
+Showing the top 25 from Stage 1 so you can see context beyond the {{ top_n }} that were actually picked. {% if hold_threshold %}Rank-band{% else %}Weight-band{% endif %} sticky retained {{ kept_count }} of last week's holdings and filled {{ fillers_count }} slots from this week's highest current-week weights.
 {% for sym, wt in stage1.percentage_weights.items() %}{% if loop.index <= 25 %}- #{{ loop.index }} {{ sym }}: {{ "%.2f" | format(wt) }}% (stage 1 weight)
 {% endif %}{% endfor %}
 Symbols excluded in Stage 1 (insufficient data): {{ stage1.symbols_excluded | length }}
 
 ## Sticky Selection Outcome
-- Kept from last week (Stage 1 weight moved < {{ "%.1f" | format(stickiness_threshold_pp) }}pp): {{ kept_count }}
+- Kept from last week ({% if hold_threshold %}Stage 1 HRP weight rank <= K_hold={{ hold_threshold }}{% else %}Stage 1 weight moved < {{ "%.1f" | format(stickiness_threshold_pp) }}pp{% endif %}): {{ kept_count }}
 - Newly entered (top {{ top_n }} by current-week weight): {{ fillers_count }}
 - Comparison week: {{ previous_year_week_used or "cold start (no prior week)" }}
 

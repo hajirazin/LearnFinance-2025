@@ -9,15 +9,14 @@ the band is measured on:
 - :func:`select_with_stickiness` -- **weight-band** policy. Operates
   on Stage 1 HRP percentage weights. A previously-held stock survives
   if ``abs(current_weight - previous_weight) < threshold_pp``. Used by
-  US Double HRP and India Double HRP, where Stage 1 already produces
-  a weight, not a score.
+  legacy US/India Double HRP histories retained for Temporal replay.
 
 - :func:`select_with_rank_band` -- **rank-band** policy. Operates on
   rank derived from any numeric signal (e.g. PatchTST predicted
   weekly return). A previously-held stock survives if its current
   rank is ``<= hold_threshold`` (``K_hold``). Entry remains capped
-  at the top ``top_n`` (``K_in``). Used by US Alpha-HRP, where the
-  Stage 1 input is a forecast, not a portfolio weight.
+  at the top ``top_n`` (``K_in``). Weekly Alpha-HRP ranks forecasts;
+  weekly Double HRP ranks Stage 1 HRP weights. Both use K_in=15/K_hold=25.
 
 Math correctness invariants (do NOT merge):
 

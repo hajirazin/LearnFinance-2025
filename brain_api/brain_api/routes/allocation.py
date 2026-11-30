@@ -30,6 +30,7 @@ from brain_api.core.sticky_selection import (
     SelectionResult,
     select_with_stickiness,
 )
+from brain_api.core.strategy_partitions import DOUBLE_HRP_LEGACY_PARTITIONS
 from brain_api.routes.allocation_models import (
     HRPAllocationRequest,
     HRPAllocationResponse,
@@ -277,11 +278,11 @@ def select_rank_band_top_n_endpoint(
     the entry zone ``top_n`` (``K_in``). Remaining slots are filled
     from this week's highest-ranked non-held names.
 
-    The persisted ``signal_score`` column stores the raw numeric
-    signal (e.g. PatchTST predicted weekly return %) for audit;
-    ``initial_allocation_pct`` stays NULL because rank-band selection
-    is not weight-based and that column's documented unit is "Stage 1
-    HRP weight in %" (Σ ≈ 100% across the universe).
+    Alpha-HRP persists forecasts in ``signal_score``. Double HRP's new
+    rank-band partitions persist Stage 1 HRP percentages in
+    ``initial_allocation_pct`` and bootstrap from their legacy partitions
+    only when the destination has no history. Units follow the input
+    signal, not the selection operator.
 
     On a cold start (no prior week for this universe), the endpoint
     falls back to plain top-N by current score, persists the row set,
@@ -314,6 +315,11 @@ def select_rank_band_top_n_endpoint(
             current_scores=current,
             top_n=request.top_n,
             hold_threshold=request.hold_threshold,
+            stage1_column=(
+                "initial_allocation_pct"
+                if request.universe in DOUBLE_HRP_LEGACY_PARTITIONS
+                else "signal_score"
+            ),
         )
     except ValueError as exc:
         # Non-finite scores or other validation failures must surface

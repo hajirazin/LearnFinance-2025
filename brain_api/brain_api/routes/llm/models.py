@@ -141,14 +141,14 @@ class DoubleHRPSummaryRequest(BaseModel):
     """Shared base for POST /llm/{us,india}-double-hrp-summary.
 
     Both markets share an identical Stage 1 (HRP weight screen) ->
-    weight-band sticky -> Stage 2 (HRP) pipeline; only the underlying
-    universe differs. The LLM payload shape is therefore one DTO. The
+    rank-band sticky -> Stage 2 (HRP) pipeline; only the universe differs.
+    Legacy payloads without hold_threshold retain weight-band wording. The LLM payload shape is therefore one DTO. The
     ``universe`` field discriminates -- e.g. ``halal_new`` for US,
     ``nifty_shariah_500`` for India -- and downstream prompt copy can
     branch on it.
 
-    Sticky-history partition keys (``halal_new``,
-    ``halal_india_double_hrp``) keep weight-band rows isolated from any
+    Sticky-history partition keys (``halal_new_double_hrp_rank_band``,
+    ``halal_india_double_hrp_rank_band``) keep strategy history isolated from any
     other strategy on the same tradable universe -- see
     :mod:`brain_api.core.strategy_partitions`.
 
@@ -165,6 +165,7 @@ class DoubleHRPSummaryRequest(BaseModel):
     fillers_count: int = 0
     previous_year_week_used: str | None = None
     stickiness_threshold_pp: float = 1.0
+    hold_threshold: int | None = None  # Set for rank-band; absent for legacy pp.
 
 
 class IndiaDoubleHRPSummaryRequest(DoubleHRPSummaryRequest):
@@ -181,9 +182,8 @@ class USDoubleHRPSummaryRequest(DoubleHRPSummaryRequest):
 
     Same fields as the shared :class:`DoubleHRPSummaryRequest` base;
     US two-stage HRP runs on ``halal_new`` and trades through the
-    ``dhrp`` Alpaca paper account. The summary helps the human reviewer
-    understand why the chosen ``top_n`` were chosen and how stable the
-    weight-band sticky kept holdings vs prior week.
+    ``dhrp`` Alpaca paper account. The summary explains the selection
+    and how the executed retention rule affects membership turnover.
     """
 
 
@@ -204,7 +204,7 @@ class AlphaHRPSummaryRequest(BaseModel):
 
     Sticky-history partition keys (``halal_new_alpha``,
     ``halal_india_alpha``) keep rank-band rows isolated from any
-    weight-band variant on the same tradable universe -- see
+    Double HRP strategy on the same tradable universe -- see
     :mod:`brain_api.core.strategy_partitions`.
     """
 

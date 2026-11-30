@@ -22,7 +22,7 @@ Definitions:
   indicates "screened by alpha signal". Two-stage; lives in
   ``stage1_weight_history``.
 
-- ``HALAL_NEW_PARTITION = "halal_new"`` -- US Double HRP (weight-band
+- ``HALAL_NEW_PARTITION = "halal_new"`` -- legacy US Double HRP (weight-band
   sticky on Stage 1 HRP weights). Reuses the universe label as the
   partition key because this strategy was the first user of the
   sticky_history table. Two-stage; lives in ``stage1_weight_history``.
@@ -34,12 +34,18 @@ Definitions:
   ``stage1_weight_history``.
 
 - ``HALAL_INDIA_DOUBLE_HRP_PARTITION = "halal_india_double_hrp"`` --
-  India Double HRP (weight-band sticky on Stage 1 HRP weights) on the
+  legacy India Double HRP (weight-band sticky on Stage 1 HRP weights) on the
   Nifty Shariah 500 universe. Mirrors the US Double HRP policy on
   Indian equities; the partition is strategy-named (not universe-named)
   because the universe label ``nifty_shariah_500`` belongs to display
   copy and another India strategy might also screen the same universe
   in the future. Two-stage; lives in ``stage1_weight_history``.
+
+- ``HALAL_NEW_DOUBLE_HRP_RANK_BAND_PARTITION`` and
+  ``HALAL_INDIA_DOUBLE_HRP_RANK_BAND_PARTITION`` -- active weekly US/India
+  Double HRP. Rank Stage 1 HRP weights with K_in=15/K_hold=25. Bootstrap an
+  empty destination from the corresponding completed legacy snapshot only.
+  Both live in ``stage1_weight_history``; no monthly screening is involved.
 
 - ``HALAL_FILTERED_ALPHA_PARTITION = "halal_filtered_alpha"`` -- the
   ``halal_filtered`` universe builder (PatchTST predicted weekly return
@@ -82,6 +88,14 @@ HALAL_NEW_ALPHA_PARTITION = "halal_new_alpha"
 HALAL_INDIA_ALPHA_PARTITION = "halal_india_alpha"
 HALAL_INDIA_DOUBLE_HRP_PARTITION = "halal_india_double_hrp"
 
+# Rank-band successors; legacy weight-band partitions remain immutable sources.
+HALAL_NEW_DOUBLE_HRP_RANK_BAND_PARTITION = "halal_new_double_hrp_rank_band"
+HALAL_INDIA_DOUBLE_HRP_RANK_BAND_PARTITION = "halal_india_double_hrp_rank_band"
+DOUBLE_HRP_LEGACY_PARTITIONS: dict[str, str] = {
+    HALAL_NEW_DOUBLE_HRP_RANK_BAND_PARTITION: HALAL_NEW_PARTITION,
+    HALAL_INDIA_DOUBLE_HRP_RANK_BAND_PARTITION: HALAL_INDIA_DOUBLE_HRP_PARTITION,
+}
+
 # Single-stage screening strategies (monthly cadence; screening_history).
 HALAL_FILTERED_ALPHA_PARTITION = "halal_filtered_alpha"
 HALAL_INDIA_FILTERED_ALPHA_PARTITION = "halal_india_filtered_alpha"
@@ -92,6 +106,8 @@ ALL_PARTITIONS: tuple[str, ...] = (
     HALAL_NEW_ALPHA_PARTITION,
     HALAL_INDIA_ALPHA_PARTITION,
     HALAL_INDIA_DOUBLE_HRP_PARTITION,
+    HALAL_NEW_DOUBLE_HRP_RANK_BAND_PARTITION,
+    HALAL_INDIA_DOUBLE_HRP_RANK_BAND_PARTITION,
     HALAL_FILTERED_ALPHA_PARTITION,
     HALAL_INDIA_FILTERED_ALPHA_PARTITION,
 )

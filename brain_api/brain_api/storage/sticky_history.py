@@ -52,11 +52,9 @@ Schema
     stock                 TEXT     NOT NULL
     stage1_rank           INTEGER  NOT NULL    -- 1 = highest signal that week
     initial_allocation_pct REAL                -- stage 1 HRP weight in %
-                                                -- (weight-band selection only;
-                                                -- NULL for rank-band selection)
+                                                -- (HRP inputs; NULL for forecasts)
     signal_score          REAL                 -- raw stage 1 signal score
-                                                -- (rank-band selection only;
-                                                -- NULL for weight-band selection)
+                                                -- (forecast inputs; NULL for HRP weights)
     final_allocation_pct  REAL                 -- stage 2 HRP weight in %, NULL
                                                 -- if not selected or HRP dropped
     selected_in_final     INTEGER  NOT NULL DEFAULT 0
@@ -83,10 +81,12 @@ a different universe even if their year_week is closer.
 Partitions per table (must be unique across the union):
 
 - ``stage1_weight_history`` (this table, two-stage):
-    * ``halal_new`` -- US Double HRP (weight-band)
+    * ``halal_new`` -- legacy US Double HRP (weight-band)
     * ``halal_new_alpha`` -- US Alpha-HRP (rank-band)
     * ``halal_india_alpha`` -- India Alpha-HRP (rank-band)
-    * ``halal_india_double_hrp`` -- India Double HRP (weight-band)
+    * ``halal_india_double_hrp`` -- legacy India Double HRP (weight-band)
+    * ``halal_new_double_hrp_rank_band`` -- US Double HRP (HRP-weight ranks)
+    * ``halal_india_double_hrp_rank_band`` -- India Double HRP (HRP-weight ranks)
 - ``screening_history`` (sibling table, single-stage):
     * ``halal_filtered_alpha`` -- monthly halal_filtered builder
     * ``halal_india_filtered_alpha`` -- monthly halal_india builder
@@ -99,12 +99,15 @@ are how callers identify "previous round".
 
 from __future__ import annotations
 
+import logging
 import sqlite3
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from brain_api.storage.base import DEFAULT_DATA_PATH
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_DB_PATH = DEFAULT_DATA_PATH / "allocation" / "sticky_history.db"
 
@@ -174,8 +177,8 @@ class WeightRow:
     ``selected_in_final`` and ``selection_reason`` reflect the sticky
     selection outcome. ``final_allocation_pct`` is filled in later by
     :meth:`StickyHistoryRepository.update_final_weights` once stage 2 has
-    run. Exactly one of ``initial_allocation_pct`` (weight-band
-    selection) or ``signal_score`` (rank-band selection) is populated;
+    run. Exactly one of ``initial_allocation_pct`` (Stage 1 HRP
+    weight) or ``signal_score`` (forecast score) is populated;
     the other stays ``None``. Mixing the two would let a rank-band
     score (e.g. PatchTST predicted return) leak into a column whose
     semantics is "Stage 1 HRP weight in %" and break consumers that
@@ -203,7 +206,7 @@ class PreviousWeekSnapshot:
     drive sticky-selection logic without exposing repository internals.
 
     ``initial_allocation_by_stock`` is keyed only by stocks that wrote a
-    Stage 1 HRP weight (weight-band selection); rank-band rows are
+    Stage 1 HRP weight, under either retention policy. Forecast rows are
     omitted because their Stage 1 column carries scores, not weights.
     Rank-band stickiness only needs ``final_set``, so omitting them
     here also avoids leaking score values into a "weight" map.
@@ -265,6 +268,63 @@ class StickyHistoryRepository:
         conn = sqlite3.connect(str(self.db_path))
         conn.row_factory = sqlite3.Row
         return conn
+
+    def bootstrap_from_legacy(
+        self, source: str, destination: str, current_year_week: str
+    ) -> str | None:
+        """Seed an empty successor with the last completed, strictly prior week.
+
+        BEGIN IMMEDIATE serializes the existence check and full-snapshot copy.
+        Existing destination rows, including incomplete/current-week rows, are
+        never overwritten. Missing legacy state is a genuine cold start; SQLite
+        failures propagate. Original timestamps and run provenance are retained.
+        """
+        conn = self._connect()
+        try:
+            with conn:
+                conn.execute("BEGIN IMMEDIATE")
+                if conn.execute(
+                    "SELECT 1 FROM stage1_weight_history WHERE universe = ? LIMIT 1",
+                    (destination,),
+                ).fetchone():
+                    return None
+                week = conn.execute(
+                    """
+                    SELECT MAX(year_week) AS yw FROM stage1_weight_history
+                    WHERE universe = ? AND year_week < ?
+                      AND final_allocation_pct IS NOT NULL
+                    """,
+                    (source, current_year_week),
+                ).fetchone()["yw"]
+                if week is None:
+                    return None
+                conn.execute(
+                    """
+                    INSERT INTO stage1_weight_history (
+                        universe, year_week, as_of_date, stock, stage1_rank,
+                        initial_allocation_pct, signal_score, final_allocation_pct,
+                        selected_in_final, selection_reason, run_id, created_at
+                    )
+                    SELECT ?, year_week, as_of_date, stock, stage1_rank,
+                           initial_allocation_pct, signal_score, final_allocation_pct,
+                           selected_in_final,
+                           CASE WHEN final_allocation_pct IS NOT NULL
+                                THEN 'bootstrap_previous_final'
+                                ELSE selection_reason END,
+                           run_id, created_at
+                    FROM stage1_weight_history WHERE universe = ? AND year_week = ?
+                    """,
+                    (destination, source, week),
+                )
+            logger.info(
+                "[StickyBootstrap] %s -> %s: copied completed week %s",
+                source,
+                destination,
+                week,
+            )
+            return week
+        finally:
+            conn.close()
 
     def persist_stage1(self, rows: Iterable[WeightRow]) -> int:
         """Replace stage 1 weight rows for every (universe, year_week) batch.

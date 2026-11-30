@@ -1,29 +1,10 @@
-"""US Double HRP workflow with sticky selection + Alpaca paper trading.
+"""US Double HRP: 756-day HRP screen -> rank-band top 15 -> 252-day HRP.
 
-Two-stage Hierarchical Risk Parity over the ``halal_new`` US universe
-(~410 Alpaca-tradable halal symbols), with a brain_api-side sticky-
-selection layer that retains last week's holdings whose Stage 1 weight
-moved by less than ``STICKINESS_THRESHOLD_PP`` absolute percentage
-points. Trades through a dedicated ``dhrp`` Alpaca paper account.
-
-Phase ordering:
-0. Resolve attempt + fetch halal_new universe + get DHRP portfolio (parallel).
-   - If open orders > 0 -> short-circuit to skip path (email skipped=True).
-1. Stage 1 HRP: allocate_hrp(all_symbols, 756d).
-1.5. select_sticky_top_n: persists Stage 1 weights and applies sticky
-     band against last week's final 15 -> chosen 15 symbols.
-2. Stage 2 HRP: allocate_hrp(selected_15, 252d).
-2.5. record_final_weights: writes Stage 2 weights back into stage 1
-     history rows so next week's sticky read sees the final set.
-3. generate_orders_dhrp on stage2 + dhrp_portfolio.
-4. Reused sell-wait-buy machinery against the dhrp account.
-5. generate_us_double_hrp_summary (LLM).
-6. send_us_double_hrp_email (HTML report).
-
-Math correctness invariant: Stage 2 HRP **must** run on the
-sticky-selected set (not the raw top-N), so the final weights are
-mathematically consistent with the chosen symbols. Stickiness only
-affects *selection*, never the final allocation math.
+New executions retain prior holdings through Stage 1 weight rank 25.
+Dedicated rank-band history is bootstrapped from completed legacy history;
+old 1pp activities/partitions remain available for recorded workflow replay.
+US trades through the dedicated dhrp account with the existing sell-wait-buy
+and open-order safeguards.
 """
 
 import asyncio
@@ -48,6 +29,7 @@ with workflow.unsafe.imports_passed_through():
     from activities.inference import (
         allocate_hrp,
         record_final_weights,
+        select_rank_band_top_n,
         select_sticky_top_n,
     )
     from activities.portfolio import (
@@ -70,13 +52,18 @@ UNIVERSE_LABEL = "halal_new"
 STAGE1_LOOKBACK = 756  # ~3 years (full universe screening)
 STAGE2_LOOKBACK = 252  # ~1 year (final allocation on chosen 15)
 TOP_N = 15
-STICKINESS_THRESHOLD_PP = 1.0
+HOLD_THRESHOLD = 25
+RANK_BAND_PARTITION = "halal_new_double_hrp_rank_band"
+STICKINESS_THRESHOLD_PP = 1.0  # Legacy replay only.
 
 
 @workflow.defn
 class USDoubleHRPWorkflow:
     @workflow.run
     async def run(self) -> dict:
+        rank_band = workflow.patched("weekly-hrp-top25-retention-v1")
+        partition = RANK_BAND_PARTITION if rank_band else UNIVERSE_LABEL
+        report_hold_args = [HOLD_THRESHOLD] if rank_band else []
         now_ist = in_ist(workflow.now())
         as_of_date = now_ist.date().isoformat()
         # ISO year-week ('YYYYWW'), e.g. '202609'. %G%V is correct across
@@ -139,7 +126,12 @@ class USDoubleHRPWorkflow:
             )
             summary = await workflow.execute_activity(
                 generate_us_double_hrp_summary,
-                args=[empty_alloc, empty_alloc, UNIVERSE_LABEL, TOP_N],
+                args=[empty_alloc, empty_alloc, UNIVERSE_LABEL, TOP_N]
+                + (
+                    [0, 0, None, STICKINESS_THRESHOLD_PP, HOLD_THRESHOLD]
+                    if rank_band
+                    else []
+                ),
                 start_to_close_timeout=ACTIVITY_TIMEOUT,
                 retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
             )
@@ -170,7 +162,8 @@ class USDoubleHRPWorkflow:
                     True,
                     [],  # order_details (empty on skip path)
                     skip_prior,
-                ],
+                ]
+                + report_hold_args,
                 start_to_close_timeout=ACTIVITY_TIMEOUT,
                 retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
             )
@@ -199,15 +192,15 @@ class USDoubleHRPWorkflow:
 
         # Phase 1.5: Sticky selection (persists stage 1 weights server-side).
         sticky = await workflow.execute_activity(
-            select_sticky_top_n,
+            select_rank_band_top_n if rank_band else select_sticky_top_n,
             args=[
-                stage1,
-                UNIVERSE_LABEL,
+                stage1.percentage_weights if rank_band else stage1,
+                partition,
                 year_week,
                 as_of_date,
                 run_id,
                 TOP_N,
-                STICKINESS_THRESHOLD_PP,
+                HOLD_THRESHOLD if rank_band else STICKINESS_THRESHOLD_PP,
             ],
             start_to_close_timeout=ACTIVITY_TIMEOUT,
             retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
@@ -232,7 +225,7 @@ class USDoubleHRPWorkflow:
         # read can see which stocks were *actually* held.
         await workflow.execute_activity(
             record_final_weights,
-            args=[UNIVERSE_LABEL, year_week, stage2.percentage_weights],
+            args=[partition, year_week, stage2.percentage_weights],
             start_to_close_timeout=ACTIVITY_TIMEOUT,
             retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
         )
@@ -250,7 +243,7 @@ class USDoubleHRPWorkflow:
         submit = await sell_wait_buy("dhrp", sells, buys, orders, submit_orders_dhrp)
 
         # Phase 5: LLM summary on the two stages (with sticky context so
-        # the prompt can describe weight-band stability vs prior week).
+        # the prompt can describe the executed retention policy).
         summary = await workflow.execute_activity(
             generate_us_double_hrp_summary,
             args=[
@@ -262,7 +255,8 @@ class USDoubleHRPWorkflow:
                 sticky.fillers_count,
                 sticky.previous_year_week_used,
                 STICKINESS_THRESHOLD_PP,
-            ],
+            ]
+            + report_hold_args,
             start_to_close_timeout=ACTIVITY_TIMEOUT,
             retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
         )
@@ -297,7 +291,8 @@ class USDoubleHRPWorkflow:
                 False,
                 order_details,
                 prior_allocation,
-            ],
+            ]
+            + report_hold_args,
             start_to_close_timeout=ACTIVITY_TIMEOUT,
             retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
         )

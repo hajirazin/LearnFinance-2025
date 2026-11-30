@@ -297,13 +297,13 @@ class IndiaAlphaHRPEmailRequest(AlphaHRPEmailRequest):
 class DoubleHRPEmailRequest(BaseModel):
     """Shared base for POST /email/{us,india}-double-hrp-report.
 
-    Both markets ship the same Stage 1 (HRP weight screen) + weight-band
+    Both markets ship the same Stage 1 (HRP weight screen) + rank-band
     sticky + Stage 2 (HRP) data to the email template. The base owns
     every common field; the US subclass adds Alpaca-specific
     ``order_results`` + ``skipped`` since India does not trade.
 
-    Sticky-history partition keys: ``halal_new`` (US),
-    ``halal_india_double_hrp`` (India). Tradable universe label lives in
+    Sticky-history partition keys: ``halal_new_double_hrp_rank_band`` (US),
+    ``halal_india_double_hrp_rank_band`` (India). Tradable universe label lives in
     ``universe`` and is shown to the human reader of the email; the
     storage partition is strategy-named (not universe-named) and never
     appears here -- see ``brain_api.core.strategy_partitions``.
@@ -325,10 +325,9 @@ class DoubleHRPEmailRequest(BaseModel):
     kept_count: int = 0
     fillers_count: int = 0
     previous_year_week_used: str | None = None
-    # Default 1.0pp matches the policy threshold both markets use today;
-    # surfaced so the email template can phrase the sticky rule
-    # correctly even if the threshold ever moves.
+    # Legacy payloads omit hold_threshold and retain their original pp rule.
     stickiness_threshold_pp: float = 1.0
+    hold_threshold: int | None = None  # Set for rank-band; absent for legacy pp.
 
     # "Going Into This Week" snapshot. Live broker for US, prior-week
     # ``final_allocation_pct`` from the strategy's sticky partition
@@ -377,7 +376,7 @@ class USAlphaHRPEmailRequest(AlphaHRPEmailRequest):
     US Alpha-HRP weekly report. Stage 1 is PatchTST predicted weekly
     returns over halal_new (alpha screen); rank-band sticky selection
     picks the top ``top_n`` (default 15) with hold threshold
-    ``hold_threshold`` (default 20); Stage 2 HRP risk-parity sizes the
+    ``hold_threshold`` (weekly default 25); Stage 2 HRP risk-parity sizes the
     chosen names. On the skip path the template hides allocation tables
     and shows a banner about the open-orders gate.
 

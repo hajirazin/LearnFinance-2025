@@ -783,6 +783,25 @@ brain_api/brain_api/
 - `README.md`: overview + architecture + setup
 - `AGENTS.md`: working agreement for contributors/AI (coding rules, invariants, testing policy)
 
+### Weekly HRP retention and new-device behavior
+
+US and India weekly Alpha-HRP and Double HRP select 15 names with top-25
+retention. Alpha-HRP ranks PatchTST forecasts; Double HRP ranks its 756-day
+Stage 1 HRP weights before 252-day Stage 2 sizing. Monthly universe screens
+retain K_in=15/K_hold=20.
+
+Double HRP writes `halal_new_double_hrp_rank_band` (US) and
+`halal_india_double_hrp_rank_band` (India). The first run atomically seeds an
+empty successor partition from the latest completed, strictly prior legacy
+allocation. No prior allocation means a reported cold-start top 15; database
+errors remain errors. Legacy history stays intact for audit and workflow replay.
+
+History belongs to the brain_api host at `data/allocation/sticky_history.db`.
+Changing only the Temporal worker device preserves it. When moving brain_api,
+restore a consistent SQLite backup to preserve retention history; without one,
+the strategy starts fresh. US orders still use actual broker positions and cash.
+No automatic remote history synchronization is performed.
+
 ## License
 
 See `LICENSE`.
