@@ -1,7 +1,7 @@
 """Score the current weekly regressor with complete exchange-session evidence."""
 
 import logging
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 
@@ -13,6 +13,7 @@ from brain_api.core.patchtst.inference import BatchInferenceResult, SymbolPredic
 from brain_api.core.patchtst.weekly_data import WeeklyPatchTSTInputs
 from brain_api.core.patchtst.weekly_training import predict_weekly_returns
 from brain_api.core.prices import load_prices_yfinance
+from brain_api.news.session_preparation import prepare_session_news
 from brain_api.news.store import NewsStore
 
 logger = logging.getLogger(__name__)
@@ -41,11 +42,18 @@ def run_weekly_batch(
     closes = calendar.closes.loc[: str(anchor)]
     if config.market == "india":
         prices = restore_nse_cash_bar_gaps(prices, closes.index)
+    store = None
+    if "news_sentiment" in config.feature_names:
+        store = NewsStore(base_path)
+        context_start = anchor - timedelta(days=config.context_calendar_days)
+        prepare_session_news(
+            symbols=list(prices), closes=closes.loc[str(context_start) :], store=store
+        )
     inputs = WeeklyPatchTSTInputs(
         config,
         type(calendar)(closes),
         prices,
-        NewsStore(base_path) if "news_sentiment" in config.feature_names else None,
+        store,
     )
     windows, omitted = {}, []
     for symbol in dict.fromkeys(symbols):

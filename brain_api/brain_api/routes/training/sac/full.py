@@ -37,7 +37,7 @@ from brain_api.core.sac.trade_clock import (
     extract_session_open_prices,
 )
 from brain_api.core.training_utils import TrainingCancelledError
-from brain_api.news.sync import NewsSyncError, sync_news
+from brain_api.news.errors import NewsError
 from brain_api.storage.policy import (
     StoragePolicyError,
     build_common_train_response_kwargs,
@@ -65,6 +65,7 @@ from ._market_history import (
 )
 from ._shared import SACTrainRequest, sac_current_is_reusable, sac_us_allowed_universes
 from .forecast_dependency import SAC_PATCHTST_RECIPE, resolve_sac_training_window
+from .news_preparation import can_prepare_training_news, run_training_with_prepared_news
 from .preflight import assess_sac_training_readiness
 
 router = APIRouter()
@@ -93,9 +94,8 @@ def train_sac_endpoint(
         raise HTTPException(status_code=422, detail=str(e)) from e
 
     try:
-        news_commit = sync_news()
         symbols = sorted(bucket.symbols_resolver())
-    except (NewsSyncError, ValueError, StoragePolicyError) as exc:
+    except (NewsError, ValueError, StoragePolicyError) as exc:
         raise HTTPException(503, str(exc)) from exc
     if bucket.symbol_validator is not None:
         try:
@@ -139,12 +139,7 @@ def train_sac_endpoint(
             symbols_used=prior_metadata["symbols"],
         )
 
-    # Build a per-bucket SAC config: ``n_stocks`` and
-    # ``target_entropy`` are rewritten to match the resolved slate.
-    # For halal_filtered (validator pins to 15) this returns a config
-    # byte-equivalent to ``DEFAULT_SAC_CONFIG`` so existing version
-    # hashes / current artifacts are unaffected. For halal (variable
-    # size) this resizes the SAC actor/critic dim before training.
+    # Keep each bucket's actor/critic dimensions bound to its resolved slate.
     config = make_sac_config_for_n_stocks(DEFAULT_SAC_CONFIG, len(symbols))
 
     storage = bucket.local_storage_class()
@@ -158,9 +153,7 @@ def train_sac_endpoint(
         start_date, end_date, symbols, config, patchtst_recipe=SAC_PATCHTST_RECIPE
     )
 
-    # HF-aware idempotency skip: under hf_first the helper consults
-    # the bucket's HF repo for ``revision=version`` so a wiped local
-    # cache does not silently retrain work that already exists on HF.
+    # Reuse HF evidence before scheduling a fit or preparing historical news.
     existing_metadata = try_load_existing_train_metadata(
         bucket=bucket, version=version, local_storage=storage
     )
@@ -170,13 +163,8 @@ def train_sac_endpoint(
             symbols_used=existing_metadata["symbols"],
         )
 
-    # The endpoint's idempotency gates above intentionally remain cheap. Once
-    # a real training run is required, enforce the same strict input contract
-    # exposed by /sac/preflight before creating a durable background job.
-    # ``force=True`` here means "perform the complete assessment"; it does not
-    # alter the caller's retraining choice, which was already handled above.
     readiness = assess_sac_training_readiness(request.universe, force=True)
-    if not readiness.ready:
+    if not readiness.ready and not can_prepare_training_news(readiness):
         raise HTTPException(
             status_code=503 if readiness.errors else 409,
             detail={
@@ -201,13 +189,14 @@ def train_sac_endpoint(
         )
 
     background_tasks.add_task(
-        _run_sac_full_training,
+        run_training_with_prepared_news,
+        train=_run_sac_full_training,
+        readiness=readiness,
         job_id=job.job_id,
         symbols=symbols,
         config=config,
         storage=storage,
         bucket=bucket,
-        news_commit=news_commit,
         train_window=(start_date, end_date),
     )
     logger.info(f"[SAC] Background training started: {job.job_id}")

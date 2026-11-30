@@ -413,52 +413,33 @@ class NewsService:
         cached = self.store.cache_get_many(
             [digest for _article, _text, digest in prepared]
         )
-        to_score: list[tuple[ProviderArticle, str, str]] = []
-        cache_hits = 0
-        for article, text, digest in prepared:
-            hit = cached.get(digest)
-            if hit is not None:
-                cache_hits += 1
-                score, p_pos, p_neg, p_neu, conf = hit
-                events.append(
-                    self._event_from_score(
-                        article, digest, score, p_pos, p_neg, p_neu, conf
-                    )
-                )
-                continue
-            to_score.append((article, text, digest))
+        to_score = {
+            digest: text for _article, text, digest in prepared if digest not in cached
+        }
+        cache_hits = sum(digest in cached for _article, _text, digest in prepared)
         scored_started = time.perf_counter()
         if to_score:
-            scored = self.scorer.score_texts([item[1] for item in to_score])
-            seen_digests: set[str] = set()
-            for (article, _text, digest), item in zip(to_score, scored, strict=True):
-                events.append(
-                    self._event_from_score(
-                        article,
-                        item.scored_text_sha256,
-                        item.sentiment_score,
-                        item.p_positive,
-                        item.p_negative,
-                        item.p_neutral,
-                        item.confidence,
-                    )
+            scored = self.scorer.score_texts(list(to_score.values()))
+            for digest, item in zip(to_score, scored, strict=True):
+                values = (
+                    item.sentiment_score,
+                    item.p_positive,
+                    item.p_negative,
+                    item.p_neutral,
+                    item.confidence,
                 )
-                if digest in seen_digests:
-                    continue
-                seen_digests.add(digest)
+                cached[digest] = values
                 cache_rows.append(
                     (
                         digest,
                         NEWS_SENTIMENT_MODEL,
                         NEWS_SENTIMENT_REVISION,
                         SCORING_SCHEMA_VERSION,
-                        item.sentiment_score,
-                        item.p_positive,
-                        item.p_negative,
-                        item.p_neutral,
-                        item.confidence,
+                        *values,
                     )
                 )
+        for article, _text, digest in prepared:
+            events.append(self._event_from_score(article, digest, *cached[digest]))
         logger.info(
             "FinBERT scored=%s cache_hits=%s elapsed_ms=%.0f",
             len(to_score),

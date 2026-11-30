@@ -4,6 +4,7 @@ import logging
 
 from fastapi import APIRouter, HTTPException
 
+from brain_api.news.errors import NewsError
 from brain_api.universe import (
     get_halal_filtered_universe,
     get_halal_india_universe,
@@ -66,7 +67,7 @@ def get_halal_filtered_stocks() -> dict:
 
     try:
         return get_halal_filtered_universe(shutdown_event=shutdown_event)
-    except ValueError as e:
+    except (NewsError, ValueError) as e:
         logger.error(f"Halal filtered universe build failed: {e}")
         raise HTTPException(status_code=503, detail=str(e)) from e
 
@@ -93,7 +94,7 @@ def get_halal_india_stocks() -> dict:
 
     try:
         return get_halal_india_universe(shutdown_event=shutdown_event)
-    except ValueError as e:
+    except (NewsError, ValueError) as e:
         logger.error(f"Halal India universe build failed: {e}")
         raise HTTPException(status_code=503, detail=str(e)) from e
     except NseFetchError as e:

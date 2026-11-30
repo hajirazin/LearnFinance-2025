@@ -88,6 +88,27 @@ class _BatchProvider:
         return self.fallback.get(symbol, []), 1
 
 
+def test_identical_uncached_text_is_scored_once_for_all_symbols(tmp_path) -> None:
+    store = NewsStore(tmp_path)
+    scorer = FakeScorer()
+    provider = _BatchProvider(
+        WindowBatchFetch(
+            articles_by_symbol={
+                symbol: [_article(symbol)] for symbol in ("AAPL", "MSFT")
+            },
+            page_count=1,
+            empties_are_proven=True,
+        )
+    )
+    coverage, events = NewsService(store, provider=provider, scorer=scorer).materialize(
+        ["AAPL", "MSFT"], _window()
+    )
+    assert scorer.texts_seen == ["Hello World"]
+    assert {event.symbol for event in events} == {"AAPL", "MSFT"}
+    assert len(coverage) == 2
+    assert len({event.scored_text_sha256 for event in events}) == 1
+
+
 def test_unproven_miss_does_not_write_verified_empty_before_fallback(tmp_path) -> None:
     window = _window()
     store = NewsStore(tmp_path)

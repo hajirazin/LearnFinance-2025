@@ -24,6 +24,8 @@ from brain_api.core.weekly_decision import (
     monday_window_bounds,
 )
 from brain_api.news.models import NewsWindow
+from brain_api.news.preparation import prepare_news
+from brain_api.news.requirements import monday_windows_for_actor_cutoffs
 from brain_api.news.store import NewsStore
 from brain_api.storage.base import DEFAULT_DATA_PATH
 
@@ -45,14 +47,7 @@ def news_backfill_bounds(
 
 def _news_windows_for_cutoffs(weekly_cutoffs: pd.DatetimeIndex) -> list[NewsWindow]:
     """Monday 09:00 NY windows aligned 1:1 with SAC Friday actor cutoffs."""
-    windows: list[NewsWindow] = []
-    for timestamp in weekly_cutoffs:
-        cutoff = monday_cutoff_for_actor_friday(timestamp.date())
-        start_exclusive, end_inclusive = monday_window_bounds(cutoff.date())
-        windows.append(
-            NewsWindow(start_exclusive=start_exclusive, end_inclusive=end_inclusive)
-        )
-    return windows
+    return monday_windows_for_actor_cutoffs(weekly_cutoffs)
 
 
 def missing_weekly_news_coverage(
@@ -200,6 +195,25 @@ def build_rl_training_signals(
     """Build complete signals dict for RL training."""
     del start_date, end_date
     print(f"[PortfolioRL] Loading historical signals for {len(symbols)} symbols...")
+    frame = next(
+        (
+            frame
+            for symbol in symbols
+            if (frame := prices_dict.get(symbol)) is not None and not frame.empty
+        ),
+        None,
+    )
+    if frame is None:
+        return {}
+    cutoffs = weekly_cutoffs
+    if cutoffs is None:
+        cutoffs = frame["close"].resample("W-FRI").last().dropna().index
+    if len(cutoffs) >= 2:
+        prepare_news(
+            symbols=symbols,
+            windows=_news_windows_for_cutoffs(cutoffs),
+            store=_store(store),
+        )
     signals = align_signals_to_weekly(
         prices_dict,
         symbols,

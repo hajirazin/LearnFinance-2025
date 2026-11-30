@@ -21,7 +21,6 @@ from brain_api.core.patchtst.weekly_data import (
 from brain_api.core.patchtst.weekly_training import fit_weekly_patchtst
 from brain_api.core.version import compute_snapshot_identity_hash
 from brain_api.news.store import NewsStore
-from brain_api.news.sync import sync_news
 from brain_api.storage.forecaster_snapshots import create_snapshot_metadata
 from brain_api.storage.forecaster_snapshots.persist import persist_forecaster_snapshot
 
@@ -51,7 +50,6 @@ def backfill_weekly_patchtst_snapshots(
     if not cutoffs:
         raise ValueError("No supported annual PatchTST snapshot cutoff")
     store = NewsStore(storage.base_path) if config.market == "us" else None
-    news_commit = sync_news(store) if store is not None else None
     history_start = date(cutoffs[0].year - 4, 1, 1)
     if config.market == "us":
         history_start = max(history_start, date(2015, 1, 5))
@@ -153,7 +151,9 @@ def backfill_weekly_patchtst_snapshots(
             )
             metadata["training_evidence"] = {
                 **result.evidence,
-                "news_commit": news_commit,
+                "news_commit": inputs.news_evidence.get("news_commit")
+                if store is not None
+                else None,
             }
             metadata["metrics"]["weekly_rmse_pp"] = result.evidence["weekly_rmse_pp"]
             saved = persist_forecaster_snapshot(

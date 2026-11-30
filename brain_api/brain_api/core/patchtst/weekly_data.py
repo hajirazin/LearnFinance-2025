@@ -4,7 +4,7 @@ import logging
 import threading
 import time
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from tempfile import TemporaryFile
 
 import numpy as np
@@ -29,6 +29,7 @@ from brain_api.core.patchtst.progress import (
 )
 from brain_api.news.models import NewsRevisionPolicy
 from brain_api.news.patchtst import load_session_sentiment
+from brain_api.news.session_preparation import prepare_session_news
 from brain_api.news.store import NewsStore
 
 logger = logging.getLogger(__name__)
@@ -292,7 +293,19 @@ def load_weekly_training_inputs(
     logger.info("PatchTST prices loaded symbols=%s/%s", len(prices), len(symbols))
     if config.market == "india":
         prices = restore_nse_cash_bar_gaps(prices, calendar.sessions)
-    return WeeklyPatchTSTInputs(
+    preparation = None
+    if "news_sentiment" in config.feature_names:
+        store = store if store is not None else NewsStore()
+        context_start = start - timedelta(days=config.context_calendar_days)
+        closes = calendar.closes.loc[str(context_start) :]
+        preparation = prepare_session_news(
+            symbols=list(prices),
+            closes=closes,
+            store=store,
+            check_cancelled=lambda: check_cancelled(shutdown_event),
+            on_progress=on_progress,
+        )
+    inputs = WeeklyPatchTSTInputs(
         config,
         calendar,
         prices,
@@ -300,3 +313,6 @@ def load_weekly_training_inputs(
         on_progress=on_progress,
         shutdown_event=shutdown_event,
     )
+    if preparation is not None:
+        inputs.news_evidence["news_commit"] = preparation.news_commit
+    return inputs

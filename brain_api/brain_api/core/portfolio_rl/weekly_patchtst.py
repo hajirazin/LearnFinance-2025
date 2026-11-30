@@ -1,7 +1,7 @@
 """Generate snapshot-based forecasts with an explicit historical news policy."""
 
 import logging
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
@@ -13,6 +13,8 @@ from brain_api.core.patchtst.weekly_data import WeeklyPatchTSTInputs
 from brain_api.core.patchtst.weekly_training import predict_weekly_returns
 from brain_api.core.prices import load_prices_yfinance
 from brain_api.news.models import HISTORICAL_PATCHTST_NEWS_REVISION_POLICY
+from brain_api.news.session_preparation import prepare_session_news
+from brain_api.news.store import NewsStore
 from brain_api.storage.forecaster_snapshot_policy import ensure_snapshot_for_bucket
 from brain_api.storage.forecaster_snapshots import SnapshotLocalStorage
 
@@ -80,14 +82,27 @@ def score_sac_forecasts(
     )
     if not prices:
         raise ValueError("Missing historical prices for US PatchTST forecasts")
+    store = NewsStore(storage.base_path)
+    context_start = min(anchors) - timedelta(
+        days=US_WEEKLY_CONFIG.context_calendar_days
+    )
+    preparation = prepare_session_news(
+        symbols=list(prices),
+        closes=calendar.closes.loc[str(context_start) : str(max(anchors))],
+        store=store,
+        revision_policy=HISTORICAL_PATCHTST_NEWS_REVISION_POLICY,
+        check_cancelled=lambda: _check_cancelled(shutdown_event),
+    )
     inputs = WeeklyPatchTSTInputs(
         US_WEEKLY_CONFIG,
         calendar,
         prices,
+        store,
         news_revision_policy=HISTORICAL_PATCHTST_NEWS_REVISION_POLICY,
     )
     later_revision_cells = inputs.news_evidence.get("later_revision_cells", 0)
     evidence.update(
+        news_commit=preparation.news_commit,
         patchtst_news_revision_policy=HISTORICAL_PATCHTST_NEWS_REVISION_POLICY,
         patchtst_news_later_revision_cells=later_revision_cells,
         patchtst_news_lookahead_bias=bool(later_revision_cells),
@@ -127,3 +142,10 @@ def score_sac_forecasts(
         for cutoff in groups
     }
     return forecasts
+
+
+def _check_cancelled(shutdown_event):
+    from brain_api.core.training_utils import TrainingCancelledError
+
+    if shutdown_event and shutdown_event.is_set():
+        raise TrainingCancelledError("SAC forecast generation cancelled")

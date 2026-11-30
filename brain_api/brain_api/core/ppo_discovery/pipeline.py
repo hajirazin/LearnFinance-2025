@@ -74,6 +74,9 @@ from brain_api.core.vix_fallback import (
     VixFallbackResult,
     apply_cboe_vix_fallback,
 )
+from brain_api.news.preparation import prepare_news
+from brain_api.news.requirements import monday_windows_for_actor_cutoffs
+from brain_api.news.store import NewsStore
 from brain_api.storage.ppo_discovery.local import PPODiscoveryHalalNewModelStorage
 
 
@@ -143,8 +146,16 @@ def run_ppo_discovery_training(
             "symbols_total": len(symbols),
         }
     )
+    news_cutoffs = [cutoff for _index, cutoff in eligible_rows]
+    news_store = NewsStore(base_path if base_path is not None else storage.base_path)
+    prepare_news(
+        symbols=symbols,
+        windows=monday_windows_for_actor_cutoffs(news_cutoffs),
+        store=news_store,
+        on_progress=lambda details: report({"stage": "news", **details}),
+    )
     historical_news = load_historical_ppo_news_features(
-        [cutoff for _index, cutoff in eligible_rows], symbols
+        news_cutoffs, symbols, store=news_store
     )
     transitions: list[WeeklyTransition] = []
     for completed, (index, cutoff) in enumerate(eligible_rows, start=1):

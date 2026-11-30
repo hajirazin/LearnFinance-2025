@@ -4,11 +4,10 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Literal
 
-import pandas as pd
-
 from brain_api.core.weekly_decision import canonical_monday_windows_contained_in
 from brain_api.news.models import HISTORICAL_PATCHTST_NEWS_REVISION_POLICY, NewsWindow
-from brain_api.news.patchtst import load_session_sentiment, session_news_window
+from brain_api.news.patchtst import session_news_window
+from brain_api.news.session_preparation import missing_session_news
 from brain_api.news.store import NewsStore
 
 NewsPurpose = Literal["monday", "patchtst"]
@@ -38,20 +37,9 @@ def requested_windows(
 def missing_session_windows(
     store: NewsStore, symbols: Sequence[str], windows: Sequence[NewsWindow]
 ) -> list[tuple[str, NewsWindow]]:
-    if not windows or not symbols:
-        return []
-    # Historical backfills validate the approved SAC forecast-input policy.
-    closes = pd.Series(
-        [window.end_inclusive for window in windows], index=pd.RangeIndex(len(windows))
-    )
-    sentiments = load_session_sentiment(
+    return missing_session_news(
         store,
         symbols,
-        closes,
+        windows,
         revision_policy=HISTORICAL_PATCHTST_NEWS_REVISION_POLICY,
     )
-    return [
-        (symbol, windows[index])
-        for index in range(len(windows))
-        for symbol in sentiments.columns[sentiments.iloc[index].isna()]
-    ]

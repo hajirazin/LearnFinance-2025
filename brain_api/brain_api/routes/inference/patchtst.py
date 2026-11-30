@@ -35,6 +35,7 @@ from brain_api.core.model_buckets import (
 )
 from brain_api.core.patchtst import validate_and_collect_finite_scores
 from brain_api.core.patchtst.inference import run_batch_inference
+from brain_api.news.errors import NewsError
 from brain_api.storage.policy import load_current_artifacts_for_bucket
 
 from .dependencies import (
@@ -105,7 +106,7 @@ def _run_patchtst_inference(
             artifacts=artifacts,
             exchange=exchange,
         )
-    except (ValueError, FloatingPointError) as e:
+    except (NewsError, ValueError, FloatingPointError) as e:
         raise HTTPException(503, str(e)) from e
     week_boundaries = batch_result.week_boundaries or compute_week_from_cutoff(
         cutoff_date, exchange=exchange
@@ -348,7 +349,7 @@ def patchtst_score_batch(
             artifacts=artifacts,
             exchange=exchange,
         )
-    except (ValueError, FloatingPointError) as e:
+    except (NewsError, ValueError, FloatingPointError) as e:
         raise HTTPException(503, str(e)) from e
     week_boundaries = batch_result.week_boundaries or compute_week_from_cutoff(
         cutoff_date, exchange=exchange

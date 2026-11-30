@@ -7,10 +7,9 @@ import logging
 from collections.abc import Sequence
 from datetime import datetime
 
-from brain_api.news.models import NewsWindow
+from brain_api.news.preparation import exact_missing_windows, prepare_news
 from brain_api.news.service import NewsService
-from brain_api.news.store import NewsStore, coverage_key
-from brain_api.news.sync import sync_news
+from brain_api.news.store import NewsStore
 from brain_api.news_etl.jobs import (
     get_or_create_job,
     job_windows_total,
@@ -86,105 +85,32 @@ def _run_backfill(
         windows_total=windows_total,
         purpose=purpose,
     )
-    if shared:
-        try:
-            sync_news(store)
-        except Exception as exc:
-            mark_job(store, job, status="failed", error=str(exc))
-            raise
-    if job.status == "complete" and purpose == "monday":
-        if shared:
-            try:
-                sync_news(store, publish=True)
-            except Exception as exc:
-                mark_job(store, job, status="failed", error=str(exc))
-                raise
-        logger.info("news backfill already complete job_id=%s", job.job_id)
-        return job.job_id
-    logger.info(
-        "news backfill start job_id=%s symbol_count=%s windows_per_symbol=%s coalesce=miss",
-        job.job_id,
-        len(ordered_symbols),
-        len(windows),
-    )
     job = mark_job(store, job, status="running", error=None)
-    existing = store.coverage_keys(ordered_symbols)
-    session_gaps = (
-        set(missing_session_windows(store, ordered_symbols, windows))
-        if purpose == "patchtst"
-        else set()
-    )
-    pending_by_window: list[tuple[NewsWindow, list[str]]] = []
-    for window in windows:
-        pending = [
-            symbol
-            for symbol in ordered_symbols
-            if (
-                (symbol, window) in session_gaps
-                if purpose == "patchtst"
-                else coverage_key(symbol, window.start_exclusive, window.end_inclusive)
-                not in existing
-            )
-        ]
-        if pending:
-            pending_by_window.append((window, pending))
-    done = windows_total - sum(len(pending) for _, pending in pending_by_window)
-    events_scored = 0
+
+    def progress(details):
+        nonlocal job
+        updates = {key: value for key, value in details.items() if key != "phase"}
+        job = mark_job(store, job, **updates)
+
     try:
-        job = mark_job(store, job, windows_done=done, events_scored=events_scored)
-        logger.info(
-            "news backfill skip-summary pending_windows=%s skipped_cells=%s done=%s/%s",
-            len(pending_by_window),
-            done,
-            done,
-            windows_total,
+        prepare_news(
+            symbols=ordered_symbols,
+            windows=windows,
+            store=store,
+            service=service,
+            shared=shared,
+            find_missing=(
+                missing_session_windows
+                if purpose == "patchtst"
+                else exact_missing_windows
+            ),
+            on_progress=progress,
         )
-        if not pending_by_window:
-            if shared:
-                sync_news(store, publish=True)
-            mark_job(store, job, status="complete")
-            logger.info(
-                "news backfill end job_id=%s events_scored=%s",
-                job.job_id,
-                events_scored,
-            )
-            return job.job_id
-        for window, pending in pending_by_window:
-            _coverage, events = service.materialize(pending, window)
-            done += len(pending)
-            events_scored += len(events)
-            job = mark_job(
-                store,
-                job,
-                last_completed_symbol=pending[-1],
-                last_completed_window_end=window.end_inclusive,
-                windows_done=done,
-                events_scored=events_scored,
-            )
-            logger.info(
-                "news backfill window_end=%s pending=%s events=%s done=%s/%s",
-                window.end_inclusive.isoformat(),
-                len(pending),
-                len(events),
-                done,
-                windows_total,
-            )
-        if shared:
-            sync_news(store, publish=True)
-        if purpose == "patchtst":
-            unresolved = missing_session_windows(store, ordered_symbols, windows)
-            if unresolved:
-                examples = ", ".join(
-                    f"{symbol}@{window.end_inclusive.isoformat()}"
-                    for symbol, window in unresolved[:5]
-                )
-                raise ValueError(
-                    f"{len(unresolved)} PatchTST session news inputs remain unusable "
-                    f"after fetching. Historical revisions may be unavailable. Examples: {examples}"
-                )
         mark_job(store, job, status="complete")
         logger.info(
-            "news backfill end job_id=%s events_scored=%s", job.job_id, events_scored
+            "news backfill end job_id=%s events_scored=%s",
+            job.job_id,
+            job.events_scored,
         )
     except Exception as exc:
         logger.error("news backfill failed job_id=%s err=%s", job.job_id, exc)

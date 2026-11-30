@@ -106,13 +106,18 @@ def isolate_from_env():
     original_values = {}
     for var in HF_ENV_VARS:
         if var in os.environ:
-            original_values[var] = os.environ.pop(var)
+            original_values[var] = os.environ[var]
+        # Keep a defined empty value so late dotenv imports cannot revive host settings.
+        os.environ[var] = "local_first" if var == "STORAGE_BACKEND" else ""
 
     yield
 
     # Restore original values after test
-    for var, value in original_values.items():
-        os.environ[var] = value
+    for var in HF_ENV_VARS:
+        if var in original_values:
+            os.environ[var] = original_values[var]
+        else:
+            os.environ.pop(var, None)
 
 
 def pytest_sessionfinish(session, exitstatus):

@@ -172,8 +172,14 @@ def test_incomplete_news_state_is_422() -> None:
     from brain_api.news.errors import NewsCoverageMissing
 
     service = MagicMock()
-    service.materialize.side_effect = NewsCoverageMissing("news query incomplete")
+    service.query.side_effect = AssertionError(
+        "incomplete preparation cannot reach query"
+    )
     with (
+        patch(
+            "brain_api.routes.signals.ppo_discovery.prepare_news",
+            side_effect=NewsCoverageMissing("news query incomplete"),
+        ) as prepare,
         patch(
             "brain_api.routes.signals.ppo_discovery.resolve_universe_snapshot"
         ) as snap,
@@ -199,7 +205,8 @@ def test_incomplete_news_state_is_422() -> None:
         )
     assert response.status_code == 422
     assert "incomplete" in response.json()["detail"].lower()
-    service.materialize.assert_called_once()
+    prepare.assert_called_once()
+    service.query.assert_not_called()
 
 
 def test_legacy_ppo_news_history_route_is_gone() -> None:

@@ -40,11 +40,16 @@ class _MustNotMaterialize:
 
 
 class _RecordingService:
-    def __init__(self) -> None:
+    def __init__(self, store) -> None:
+        self.store = store
         self.calls: list[tuple[list[str], NewsWindow]] = []
 
     def materialize(self, symbols, window):
         self.calls.append((list(symbols), window))
+        for symbol in symbols:
+            self.store.commit_window(
+                events=[], coverage=_coverage(symbol, window), cache_rows=[]
+            )
         return [], []
 
 
@@ -96,7 +101,7 @@ def test_backfill_materializes_only_uncovered_cells(tmp_path) -> None:
     store.commit_window(
         events=[], coverage=_coverage("MSFT", WINDOW_ONE), cache_rows=[]
     )
-    service = _RecordingService()
+    service = _RecordingService(store)
     job_id = run_backfill(
         symbols=["AAPL", "MSFT"],
         start=RANGE_START,
@@ -166,12 +171,15 @@ def test_concurrent_backfill_fetches_and_publishes_once(tmp_path, monkeypatch) -
             assert len(calls) == 1, "duplicate backfill started"
             entered.set()
             assert release.wait(timeout=10)
+            store.commit_window(
+                events=[], coverage=_coverage("AAPL", window), cache_rows=[]
+            )
             return [], []
 
     def synchronize(store, *, publish=False):
         sync_calls.append(publish)
 
-    monkeypatch.setattr("brain_api.news_etl.backfill.sync_news", synchronize)
+    monkeypatch.setattr("brain_api.news.preparation.sync_news", synchronize)
     kwargs = {
         "symbols": ["AAPL"],
         "start": START,
@@ -200,5 +208,5 @@ def test_backfill_releases_job_lock_after_failure(tmp_path) -> None:
     kwargs = {"symbols": ["AAPL"], "start": START, "end": END, "store": store}
     with pytest.raises(AssertionError, match="unexpected materialize"):
         run_backfill(**kwargs, service=_MustNotMaterialize())
-    job_id = run_backfill(**kwargs, service=_RecordingService())
+    job_id = run_backfill(**kwargs, service=_RecordingService(store))
     assert store.get_job(job_id).status == "complete"

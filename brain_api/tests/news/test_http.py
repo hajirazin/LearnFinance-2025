@@ -114,6 +114,35 @@ def test_legacy_signals_news_is_gone() -> None:
     assert response.status_code == 404
 
 
+def test_materialize_endpoint_restores_shared_news(shared_hub, tmp_path, monkeypatch):
+    from brain_api.news.sync import sync_news
+
+    publisher = NewsStore(tmp_path / "publisher")
+    window = NewsWindow(START, END)
+    NewsService(publisher, provider=_Provider(), scorer=_Scorer()).materialize(
+        ["AAPL"], window
+    )
+    sync_news(publisher, seed=True)
+    reader = NewsStore(tmp_path / "reader")
+
+    class NoProvider:
+        def fetch_window(self, *args):
+            pytest.fail("published news must be restored before provider access")
+
+    service = NewsService(reader, provider=NoProvider(), scorer=_Scorer())
+    monkeypatch.setattr(news_endpoints, "get_news_service", lambda: service)
+    response = TestClient(app).post(
+        "/news/windows/materialize",
+        json={
+            "symbols": ["AAPL"],
+            "start_exclusive": START.isoformat(),
+            "end_inclusive": END.isoformat(),
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert len(response.json()["events"]) == 1
+
+
 def test_patchtst_gap_endpoint_checks_session_inputs(tmp_path, monkeypatch):
     from brain_api.news_etl.gaps import run_gap_fill
     from brain_api.routes import news_etl

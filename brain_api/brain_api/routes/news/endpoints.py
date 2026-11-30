@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 
 from brain_api.news.errors import NewsError
 from brain_api.news.models import NewsEvent, NewsWindow
+from brain_api.news.preparation import prepare_news
 from brain_api.news.service import NewsService, raise_http_status
 from brain_api.news.store import NewsStore
 from brain_api.routes.news.models import (
@@ -76,7 +77,14 @@ def _window(request: NewsWindowRequest) -> NewsWindow:
 def materialize_news_window(request: NewsWindowRequest) -> NewsWindowResult:
     window = _window(request)
     try:
-        coverage, events = get_news_service().materialize(request.symbols, window)
+        service = get_news_service()
+        prepare_news(
+            symbols=request.symbols,
+            windows=[window],
+            store=service.store,
+            service=service,
+        )
+        coverage, events = service.query(request.symbols, window)
     except NewsError as exc:
         raise HTTPException(
             status_code=raise_http_status(exc), detail=str(exc)

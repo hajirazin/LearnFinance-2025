@@ -17,7 +17,6 @@ from brain_api.core.patchtst.weekly_data import load_weekly_training_inputs
 from brain_api.core.patchtst.weekly_training import fit_weekly_patchtst
 from brain_api.core.training_utils import evaluate_forecaster_artifact_health
 from brain_api.news.store import NewsStore
-from brain_api.news.sync import sync_news
 from brain_api.services.patchtst_snapshots import backfill_weekly_patchtst_snapshots
 from brain_api.storage.forecaster_snapshots import SnapshotLocalStorage
 from brain_api.storage.metadata import create_training_metadata
@@ -76,8 +75,6 @@ def train_patchtst(
         }
     evidence = {}
     store = NewsStore(storage.base_path) if config.market == "us" else None
-    if store is not None:
-        evidence["news_commit"] = sync_news(store)
     report_progress(on_progress, phase="building_weekly_dataset")
     inputs = load_weekly_training_inputs(
         symbols,
@@ -89,6 +86,8 @@ def train_patchtst(
         on_progress=on_progress,
         shutdown_event=shutdown_event,
     )
+    if store is not None:
+        evidence["news_commit"] = inputs.news_evidence.get("news_commit")
     dataset = inputs.labeled(
         start_date, end_date, on_progress=on_progress, shutdown_event=shutdown_event
     )

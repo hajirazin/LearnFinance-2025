@@ -40,7 +40,10 @@ def test_snapshot_fit_receives_event_and_reports_year(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(snapshots, "annual_snapshot_cutoffs", lambda *args: [cutoff])
     monkeypatch.setattr(snapshots, "annual_snapshot_parity", lambda *args: "train")
-    inputs = SimpleNamespace(labeled=Mock(return_value="synthetic dataset"))
+    inputs = SimpleNamespace(
+        news_evidence={"news_commit": "test-news"},
+        labeled=Mock(return_value="synthetic dataset"),
+    )
     monkeypatch.setattr(
         snapshots, "load_weekly_training_inputs", Mock(return_value=inputs)
     )

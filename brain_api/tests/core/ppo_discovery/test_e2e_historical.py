@@ -23,15 +23,12 @@ from brain_api.core.ppo_discovery.config import (
     PPODiscoveryConfig,
 )
 from brain_api.core.ppo_discovery.inference import run_ppo_discovery_inference
-from brain_api.core.ppo_discovery.news_adapter import (
-    PPOSymbolNewsFeatures,
-    features_to_schema,
-)
 from brain_api.core.ppo_discovery.pipeline import run_ppo_discovery_training
 from brain_api.core.ppo_discovery.promotion import evaluate_ppo_discovery_promotion
 from brain_api.core.ppo_discovery.schemas import CanonicalPPOState, PPODiscoveryError
 from brain_api.core.ppo_discovery.synthetic import make_synthetic_state
 from brain_api.core.ppo_discovery.universe_snapshot import build_universe_snapshot
+from brain_api.news.alpaca_provider import WindowBatchFetch
 from brain_api.storage.ppo_discovery.local import PPODiscoveryHalalNewModelStorage
 
 SYMBOLS = [f"T{i:02d}" for i in range(MIN_ELIGIBLE_ASSETS + 1)]
@@ -112,27 +109,18 @@ def test_historical_train_eval_candidate_with_yfinance_mocked(
     def _download(*_args, **_kwargs):
         return yahoo
 
-    def _empty_news(cutoffs, symbols, store=None):
-        empty = PPOSymbolNewsFeatures(
-            raw_sentiment=0.0,
-            article_count=0,
-            log1p_article_count=0.0,
-            recency=0.0,
-            sentiment_dispersion=0.0,
-        )
-        return {
-            cutoff: {
-                symbol: features_to_schema(symbol, empty, [], cutoff=cutoff)
-                for symbol in symbols
-            }
-            for cutoff in cutoffs
-        }
+    news_requests = []
+
+    def _empty_news(self, symbols, window):
+        news_requests.append((list(symbols), window))
+        return WindowBatchFetch({}, 1, True)
 
     with (
         patch("brain_api.core.prices.yf.download", side_effect=_download),
         patch(
-            "brain_api.core.ppo_discovery.pipeline.load_historical_ppo_news_features",
+            "brain_api.news.alpaca_provider.AlpacaNewsProvider.fetch_window_batch",
             side_effect=_empty_news,
+            autospec=True,
         ),
         patch(
             "brain_api.core.ppo_discovery.pipeline.get_device",
@@ -153,6 +141,7 @@ def test_historical_train_eval_candidate_with_yfinance_mocked(
             base_path=tmp_path,
         )
 
+    assert news_requests, "direct PPO training must prepare missing historical news"
     assert result["promoted"] is False
     assert storage.read_current_version() is None
     artifacts = storage.load_artifacts(result["version"])

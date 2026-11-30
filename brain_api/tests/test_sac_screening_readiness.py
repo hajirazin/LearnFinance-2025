@@ -29,7 +29,10 @@ from brain_api.storage.patchtst.local import PatchTSTHalalNewModelStorage
 @pytest.fixture
 def screening_case(monkeypatch, tmp_path):
     from brain_api.core.patchtst import weekly_inference
-    from brain_api.routes.training.sac import full, preflight
+    from brain_api.news import preparation
+    from brain_api.news.errors import NewsProviderError
+    from brain_api.news.service import NewsService
+    from brain_api.routes.training.sac import preflight
     from brain_api.universe import halal_filtered
 
     cutoff = date(2026, 11, 27)
@@ -78,7 +81,16 @@ def screening_case(monkeypatch, tmp_path):
         "get_halal_new_universe",
         lambda: {"stocks": [{"symbol": s} for s in symbols]},
     )
-    monkeypatch.setattr(full, "sync_news", lambda: "test-news-commit")
+
+    class UnavailableProvider:
+        def fetch_window_batch(self, symbols, window):
+            raise NewsProviderError("news provider unavailable")
+
+    monkeypatch.setattr(
+        preparation,
+        "NewsService",
+        lambda store: NewsService(store, provider=UnavailableProvider()),
+    )
     monkeypatch.setattr(preflight, "sync_news", lambda: "test-news-commit")
     return SimpleNamespace(
         cutoff=cutoff,
@@ -119,7 +131,9 @@ def prove_empty_news(case, *, end=None, symbols=None):
 def test_weekly_batch_identifies_missing_latest_news(screening_case):
     case = screening_case
     prove_empty_news(case, end=date(2026, 11, 20))
-    with pytest.raises(ValueError, match=r"news sentiment.*2026-11-27"):
+    from brain_api.news.errors import NewsProviderError
+
+    with pytest.raises(NewsProviderError, match="news provider unavailable"):
         run_batch_inference(case.symbols, case.cutoff, storage=case.storage)
 
 
@@ -127,9 +141,7 @@ def test_full_sac_returns_actionable_503_without_starting_job(screening_case):
     case = screening_case
     response = case.client.post("/train/sac/full", json={"universe": "halal_filtered"})
     assert response.status_code == 503, response.text
-    assert "news sentiment" in response.json()["detail"]
-    assert "2026-11-27" in response.json()["detail"]
-    assert "/etl/news/patchtst" in response.json()["detail"]
+    assert "news provider unavailable" in response.json()["detail"]
     assert not job_registry._training_jobs
     assert not (case.tmp_path / "sticky_history.db").exists()
 
@@ -143,7 +155,8 @@ def test_preflight_reports_screening_dependency_instead_of_crashing(screening_ca
     assert not result["ready"]
     assert result["symbols"] == []
     assert result["errors"][0]["source"] == "universe"
-    assert "news sentiment" in result["errors"][0]["detail"]
+    assert "Missing compatible news coverage" in result["errors"][0]["detail"]
+    assert "without fetching or scoring" in result["errors"][0]["detail"]
     assert result["errors"][0]["retryable"] is False
     assert not job_registry._training_jobs
 
@@ -163,13 +176,32 @@ def test_verified_empty_news_restores_real_screening(screening_case):
     assert response.json()["partition"] == "halal_filtered_alpha"
 
 
-def test_partial_news_coverage_keeps_per_symbol_exclusions(screening_case):
+def test_partial_news_coverage_prepares_only_missing_symbols(
+    screening_case, monkeypatch
+):
+    from brain_api.news import preparation
+    from brain_api.news.alpaca_provider import WindowBatchFetch
+    from brain_api.news.service import NewsService
+
     case = screening_case
+    prove_empty_news(case, end=date(2026, 11, 20))
     prove_empty_news(case, symbols=case.symbols[:1])
+    fetched = []
+
+    class EmptyProvider:
+        def fetch_window_batch(self, symbols, window):
+            fetched.extend(symbols)
+            return WindowBatchFetch({}, 1, True)
+
+    monkeypatch.setattr(
+        preparation,
+        "NewsService",
+        lambda store: NewsService(store, provider=EmptyProvider()),
+    )
     batch = run_batch_inference(case.symbols, case.cutoff, storage=case.storage)
     valid = [p for p in batch.predictions if p.predicted_weekly_return_pct is not None]
-    assert [p.symbol for p in valid] == case.symbols[:1]
-    assert len(batch.predictions) == 20
+    assert len(valid) == len(batch.predictions) == 20
+    assert set(fetched) == set(case.symbols[1:])
 
 
 def test_price_gap_with_complete_news_has_no_false_news_diagnosis(screening_case):

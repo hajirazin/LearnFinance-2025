@@ -35,6 +35,7 @@ from brain_api.core.weekly_decision import (
 )
 from brain_api.news.errors import NewsError
 from brain_api.news.models import NewsWindow
+from brain_api.news.preparation import prepare_news
 from brain_api.news.service import NewsService, raise_http_status
 from brain_api.news.store import NewsStore
 from brain_api.storage.base import DEFAULT_DATA_PATH
@@ -74,9 +75,14 @@ def build_state(request: PPOStateRequest) -> dict[str, Any]:
         window = NewsWindow(
             start_exclusive=start_exclusive, end_inclusive=end_inclusive
         )
-        _coverage, events = get_news_service().materialize(
-            list(snapshot.sorted_symbols), window
+        service = get_news_service()
+        prepare_news(
+            symbols=list(snapshot.sorted_symbols),
+            windows=[window],
+            store=service.store,
+            service=service,
         )
+        _coverage, events = service.query(list(snapshot.sorted_symbols), window)
         events_by_symbol: dict[str, list] = {
             symbol: [] for symbol in snapshot.sorted_symbols
         }

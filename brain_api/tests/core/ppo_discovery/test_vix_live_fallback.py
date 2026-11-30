@@ -40,9 +40,10 @@ def _request() -> PPOStateRequest:
 def _common_patches(spy_vix: dict[str, pd.DataFrame]):
     snapshot = SimpleNamespace(sorted_symbols=("AAPL",))
     service = MagicMock()
-    service.materialize.return_value = ([], [])
+    service.query.return_value = ([], [])
     artifacts = SimpleNamespace(feature_scalers={}, regime_hmm={"schema_version": 3})
     return (
+        patch("brain_api.routes.signals.ppo_discovery.prepare_news"),
         patch(
             "brain_api.routes.signals.ppo_discovery.resolve_universe_snapshot",
             return_value=snapshot,

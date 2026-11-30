@@ -23,7 +23,8 @@ from brain_api.core.sac.trade_clock import (
     build_sac_weekly_trade_clock,
     extract_session_open_prices,
 )
-from brain_api.news.errors import NewsCoverageMissing
+from brain_api.news.errors import NewsCoverageMissing, NewsError
+from brain_api.news.preparation import assess_news_only
 from brain_api.news.sync import NewsSyncError, sync_news
 from brain_api.storage.forecaster_snapshots import SnapshotLocalStorage
 from brain_api.storage.policy import (
@@ -101,8 +102,9 @@ def assess_sac_training_readiness(
             errors=[SACReadinessIssue("news_sync", str(exc), retryable=True)],
         )
     try:
-        symbols = bucket.symbols_resolver()
-    except (ValueError, StoragePolicyError) as exc:
+        with assess_news_only():
+            symbols = bucket.symbols_resolver()
+    except (NewsError, ValueError, StoragePolicyError) as exc:
         return SACTrainingReadiness.from_issues(
             universe=universe,
             symbols=[],
