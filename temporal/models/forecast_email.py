@@ -218,7 +218,7 @@ class MarketHistoryResponse(BaseModel):
 
 
 class OrderModel(BaseModel):
-    """A single order to submit to Alpaca.
+    """A generated order carried to the account's broker adapter.
 
     ``stop_loss_*`` fields are populated by brain_api's
     ``/orders/generate`` (computed via
@@ -237,6 +237,7 @@ class OrderModel(BaseModel):
     stop_loss_price: float | None = None
     stop_loss_distance_pct: float | None = None
     stop_loss_reason: str = "atr_unavailable"
+    cash_qty: float | None = None
 
 
 class OrderSummary(BaseModel):

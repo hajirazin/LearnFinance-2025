@@ -269,7 +269,7 @@ def _submit_orders(
             "/alpaca/submit-orders",
             json={
                 "account": account,
-                "orders": [o.model_dump() for o in orders.orders],
+                "orders": [o.model_dump(exclude={"cash_qty"}) for o in orders.orders],
             },
         )
         response.raise_for_status()
