@@ -1,0 +1,50 @@
+{
+  "seed": 11,
+  "book": "top 25, hold through rank 35, same rule for every score",
+  "validation_rank_ic": {
+    "patchtst": 0.00901432913590968,
+    "lstm": 0.04812201476335212,
+    "temporal": 0.03118758141554496
+  },
+  "test_mean_rank_ic": {
+    "patchtst": 0.03812622657097728,
+    "lstm": -0.0540589149628399,
+    "temporal": 0.03413698398614104
+  },
+  "final_friday": {
+    "patchtst_equal": {
+      "final_friday_nav": 11131.087943712811,
+      "final_friday": "2026-09-25",
+      "weeks": 35
+    },
+    "lstm_equal": {
+      "final_friday_nav": 9871.149036877257,
+      "final_friday": "2026-09-25",
+      "weeks": 35
+    },
+    "temporal_equal": {
+      "final_friday_nav": 10329.5242810798,
+      "final_friday": "2026-09-25",
+      "weeks": 35
+    },
+    "patchtst_hrp": {
+      "final_friday_nav": 11037.074498470158,
+      "final_friday": "2026-09-25",
+      "weeks": 35
+    },
+    "lstm_hrp": {
+      "final_friday_nav": 9355.717411789978,
+      "final_friday": "2026-09-25",
+      "weeks": 35
+    },
+    "temporal_hrp": {
+      "final_friday_nav": 9767.614909673277,
+      "final_friday": "2026-09-25",
+      "weeks": 35
+    }
+  },
+  "temporal_minus_patchtst": {
+    "equal_weight": -801.5636626330106,
+    "hrp": -1269.4595887968808
+  }
+}
