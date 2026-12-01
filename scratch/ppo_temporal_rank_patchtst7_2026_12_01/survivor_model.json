@@ -1,0 +1,142 @@
+{
+  "question": "Does the temporal encoder rank next-week opens better when its inputs are the six features that survived the rank ANOVA?",
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "seed_average": "each test week is the mean of the three seeds before the block interval",
+  "epochs_cap": 12,
+  "patience": 4,
+  "symbols": [
+    "A",
+    "AEM",
+    "APD",
+    "AVGO",
+    "BIIB",
+    "CBRE",
+    "CL",
+    "CPRT",
+    "CTSH",
+    "DNPLY",
+    "EL",
+    "FAST",
+    "FSLR",
+    "GLW",
+    "HENKY",
+    "IBM",
+    "INFY",
+    "JD",
+    "LEN",
+    "LYB",
+    "MKKGY",
+    "MSFT",
+    "NOW",
+    "NVZMY",
+    "ORLY",
+    "PNR",
+    "RDY",
+    "ROP",
+    "SGAPY",
+    "SNA",
+    "STX",
+    "TEAM",
+    "TRUMY",
+    "UAL",
+    "VMC",
+    "WFAFY"
+  ],
+  "folds": {
+    "train": {
+      "weeks": 80,
+      "first": "2018-01-02",
+      "last": "2022-12-27"
+    },
+    "validation": {
+      "weeks": 24,
+      "first": "2023-01-03",
+      "last": "2024-12-30"
+    },
+    "test": {
+      "weeks": 24,
+      "first": "2025-01-06",
+      "last": "2026-09-21"
+    }
+  },
+  "normalization": {
+    "survivors": "each of the six channels is centered and scaled inside its own 250 sessions",
+    "ppo_baseline": "train-fold mean and population standard deviation per channel"
+  },
+  "arms": {
+    "ppo_current": {
+      "channels": [
+        "close_return",
+        "intraday_range",
+        "intraday_return",
+        "volume_change"
+      ],
+      "loss": "smooth_l1",
+      "checkpoint": "validation mean weekly Spearman rank IC",
+      "validation_rank_ic_by_seed": [
+        0.05573788073788075,
+        0.011733161733161733,
+        0.035714285714285726
+      ],
+      "validation_rank_ic": 0.034395109395109404,
+      "test_mean_rank_ic_by_seed": [
+        -0.00530492295198177,
+        -0.0006503256503256454,
+        -0.01413969355145825
+      ],
+      "test_mean_rank_ic": -0.0066983140512552235,
+      "test_mean_top5_by_seed": [
+        -0.006481324530668363,
+        0.0017670087568067757,
+        0.010380200974564525
+      ],
+      "test_mean_top5_simple_return": 0.0018886284002343097
+    },
+    "survivors_rank": {
+      "channels": [
+        "close_return",
+        "momentum_5d",
+        "downside_volatility_20d",
+        "momentum_12_1",
+        "log_dollar_volume",
+        "universe_beta_126d"
+      ],
+      "loss": "listnet",
+      "checkpoint": "validation mean weekly Spearman rank IC",
+      "validation_rank_ic_by_seed": [
+        0.00815100815100815,
+        0.04584942084942084,
+        0.030276705276705267
+      ],
+      "validation_rank_ic": 0.02809237809237809,
+      "test_mean_rank_ic_by_seed": [
+        -0.04481913158383747,
+        -0.055572474690121755,
+        -0.06840687134804782
+      ],
+      "test_mean_rank_ic": -0.056266159207335686,
+      "test_mean_top5_by_seed": [
+        0.0033562753938744644,
+        -0.003081452542580472,
+        -0.006517408039068226
+      ],
+      "test_mean_top5_simple_return": -0.0020808617292580787
+    }
+  },
+  "contrast_versus_ppo_current": {
+    "rank_ic": {
+      "mean": -0.04956784515608046,
+      "low": -0.11017845576669107,
+      "high": 0.017352336580277766
+    },
+    "top5_simple_return": {
+      "mean": -0.003969490129492389,
+      "low": -0.008761269887323286,
+      "high": 0.0017645091422377774
+    }
+  }
+}

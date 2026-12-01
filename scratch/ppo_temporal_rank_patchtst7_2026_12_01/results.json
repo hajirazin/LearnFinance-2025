@@ -1,0 +1,224 @@
+{
+  "question": "Does the PPO temporal encoder rank next-week opens better when it sees the seven normalized PatchTST features and is trained with a ranking loss?",
+  "seed": 42,
+  "epochs_cap": 12,
+  "patience": 4,
+  "symbols": [
+    "A",
+    "AEM",
+    "APD",
+    "AVGO",
+    "BIIB",
+    "CBRE",
+    "CL",
+    "CPRT",
+    "CTSH",
+    "DNPLY",
+    "EL",
+    "FAST",
+    "FSLR",
+    "GLW",
+    "HENKY",
+    "IBM",
+    "INFY",
+    "JD",
+    "LEN",
+    "LYB",
+    "MKKGY",
+    "MSFT",
+    "NOW",
+    "NVZMY",
+    "ORLY",
+    "PNR",
+    "RDY",
+    "ROP",
+    "SGAPY",
+    "SNA",
+    "STX",
+    "TEAM",
+    "TRUMY",
+    "UAL",
+    "VMC",
+    "WFAFY"
+  ],
+  "folds": {
+    "train": {
+      "weeks": 80,
+      "first": "2018-01-02",
+      "last": "2022-12-27"
+    },
+    "validation": {
+      "weeks": 24,
+      "first": "2023-01-03",
+      "last": "2024-12-30"
+    },
+    "test": {
+      "weeks": 24,
+      "first": "2025-01-06",
+      "last": "2026-09-21"
+    }
+  },
+  "news_missing_fraction": 0.00039051259916964687,
+  "ppo_channel_scaler": {
+    "mean": [
+      0.0004384726332301876,
+      0.023640714247493137,
+      0.00010783443162237433,
+      0.00025031246765686537
+    ],
+    "scale": [
+      0.02187410244170709,
+      0.017345872720007857,
+      0.01707553982773373,
+      0.47971310572294434
+    ]
+  },
+  "normalization": {
+    "patchtst_window": "each of the seven channels is centered and scaled inside its own 250 sessions",
+    "association_study": "each of the seven latest values is z-scored inside its week",
+    "ppo_baseline": "train-fold mean and population standard deviation per channel"
+  },
+  "feature_assessment_train_only": {
+    "mean_weekly_spearman": {
+      "momentum_20d": -0.01705492424242425,
+      "momentum_12_1": -0.03267314262036748,
+      "volatility_20d": 0.03812203777544147,
+      "relative_volume_20d": 0.02412660331926224,
+      "news_sentiment": 0.009963864634835812,
+      "close": -0.008788980034829183,
+      "volume": 0.040852918003982566
+    },
+    "standardized_coefficient": {
+      "momentum_20d": -0.023330762134312497,
+      "momentum_12_1": -0.027932682525900174,
+      "volatility_20d": 0.030125823911685654,
+      "relative_volume_20d": 0.021108097042549734,
+      "news_sentiment": 0.00034330268946784325,
+      "close": -0.02178168396251609,
+      "volume": 0.015333170923349024
+    },
+    "standard_error": {
+      "momentum_20d": 0.019676606580457678,
+      "momentum_12_1": 0.019618051977174464,
+      "volatility_20d": 0.0197378278250503,
+      "relative_volume_20d": 0.019749369323525365,
+      "news_sentiment": 0.01975630624979737,
+      "close": 0.019535846901528493,
+      "volume": 0.020181783600179026
+    },
+    "anova_f": {
+      "momentum_20d": 1.405909764324781,
+      "momentum_12_1": 2.0272790341973574,
+      "volatility_20d": 2.329588179636942,
+      "relative_volume_20d": 1.142330313006668,
+      "news_sentiment": 0.00030195547721197254,
+      "close": 1.2431353565702343,
+      "volume": 0.5772246426750323
+    },
+    "anova_p": {
+      "momentum_20d": 0.23584241119529714,
+      "momentum_12_1": 0.15461419349652164,
+      "volatility_20d": 0.12705425273496954,
+      "relative_volume_20d": 0.2852573662856511,
+      "news_sentiment": 0.986137266734439,
+      "close": 0.26496829549142,
+      "volume": 0.447469509512184
+    },
+    "holm_p": {
+      "momentum_20d": 1.0,
+      "momentum_12_1": 0.9276851609791299,
+      "volatility_20d": 0.8893797691447868,
+      "relative_volume_20d": 1.0,
+      "news_sentiment": 1.0,
+      "close": 1.0,
+      "volume": 1.0
+    },
+    "kept": [
+      "volume"
+    ],
+    "condition_number": 1.3778801656519661,
+    "observations": 2749,
+    "weeks": 80,
+    "residual_degrees_of_freedom": 2662,
+    "selection_rule": "Keep a feature when its Holm-adjusted Type II p-value is below 5%. Type II compares the week-demeaned regression with and without that feature. If none qualify, keep the feature with the largest absolute mean weekly Spearman."
+  },
+  "arms": {
+    "ppo_current": {
+      "channels": [
+        "close_return",
+        "intraday_range",
+        "intraday_return",
+        "volume_change"
+      ],
+      "loss": "smooth_l1",
+      "checkpoint": "validation mean weekly Spearman rank IC",
+      "validation_rank_ic": 0.05573788073788075,
+      "test_mean_rank_ic": -0.00530492295198177,
+      "test_mean_top5_simple_return": -0.006481324530668363
+    },
+    "patchtst7_rank": {
+      "channels": [
+        "momentum_20d",
+        "momentum_12_1",
+        "volatility_20d",
+        "relative_volume_20d",
+        "news_sentiment",
+        "close",
+        "volume"
+      ],
+      "loss": "listnet",
+      "checkpoint": "validation mean weekly Spearman rank IC",
+      "validation_rank_ic": 0.03016945516945517,
+      "test_mean_rank_ic": -0.014554757201816025,
+      "test_mean_top5_simple_return": 0.0005842693150094116
+    },
+    "selected_rank": {
+      "channels": [
+        "volume"
+      ],
+      "loss": "listnet",
+      "checkpoint": "validation mean weekly Spearman rank IC",
+      "validation_rank_ic": 0.03678678678678679,
+      "test_mean_rank_ic": 0.005201114024643433,
+      "test_mean_top5_simple_return": 0.0004680492587960013
+    }
+  },
+  "contrast_versus_ppo_current": {
+    "patchtst7_rank": {
+      "rank_ic": {
+        "mean": -0.009249834249834254,
+        "low": -0.10034320034320036,
+        "high": 0.07211594711594711
+      },
+      "top5_simple_return": {
+        "mean": 0.007065593845677777,
+        "low": -0.004514455993639636,
+        "high": 0.018152830547915614
+      }
+    },
+    "selected_rank": {
+      "rank_ic": {
+        "mean": 0.010506036976625215,
+        "low": -0.041692590222001995,
+        "high": 0.06541893641158349
+      },
+      "top5_simple_return": {
+        "mean": 0.006949373789464366,
+        "low": 0.0002833530413283598,
+        "high": 0.012808144295991338
+      }
+    }
+  },
+  "archive": {
+    "archive_candidates": 364,
+    "overlap_validated_symbols": 362,
+    "excluded_on_archive_overlap": [
+      "CCJ",
+      "MAA"
+    ],
+    "overlap_min_sessions": 100,
+    "overlap_max_95th_percentile_ratio_error": 0.002,
+    "start": "2016-01-04",
+    "end": "2026-10-02"
+  }
+}

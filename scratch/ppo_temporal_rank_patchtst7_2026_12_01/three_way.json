@@ -1,0 +1,154 @@
+{
+  "question": "Which temporal ranker is best: the current four channels, the seven PatchTST inputs, or the six ANOVA survivors?",
+  "seeds": [
+    7,
+    19,
+    101
+  ],
+  "previous_seeds_not_reused": [
+    42,
+    123,
+    2026
+  ],
+  "epochs_cap": 12,
+  "patience": 4,
+  "primary_metric": "mean weekly Spearman rank IC on the held-out weeks, averaged across seeds",
+  "folds": {
+    "train": {
+      "weeks": 80,
+      "first": "2018-01-02",
+      "last": "2022-12-27"
+    },
+    "validation": {
+      "weeks": 24,
+      "first": "2023-01-03",
+      "last": "2024-12-30"
+    },
+    "test": {
+      "weeks": 24,
+      "first": "2025-01-06",
+      "last": "2026-09-21"
+    }
+  },
+  "arms": {
+    "current_four": {
+      "channels": [
+        "close_return",
+        "intraday_range",
+        "intraday_return",
+        "volume_change"
+      ],
+      "loss": "smooth_l1",
+      "validation_rank_ic_by_seed": [
+        0.05146932646932647,
+        0.0026383526383526403,
+        0.011507936507936509
+      ],
+      "validation_rank_ic": 0.02187187187187187,
+      "test_rank_ic_by_seed": [
+        0.058121815474756644,
+        -0.05109572903690551,
+        -0.009631575808046402
+      ],
+      "test_rank_ic": -0.0008684964567317544,
+      "test_top5_by_seed": [
+        0.001749127375531882,
+        -0.00871093632469177,
+        0.00557623961530495
+      ],
+      "test_top5": -0.000461856444618311
+    },
+    "patchtst_seven": {
+      "channels": [
+        "momentum_20d",
+        "momentum_12_1",
+        "volatility_20d",
+        "relative_volume_20d",
+        "news_sentiment",
+        "close",
+        "volume"
+      ],
+      "loss": "listnet",
+      "validation_rank_ic_by_seed": [
+        -0.014189189189189192,
+        0.026233376233376234,
+        0.03503861003861004
+      ],
+      "validation_rank_ic": 0.015694265694265692,
+      "test_rank_ic_by_seed": [
+        -0.006154320860203212,
+        -0.0009563038974803734,
+        -0.0010131407190230705
+      ],
+      "test_rank_ic": -0.002707921825568884,
+      "test_top5_by_seed": [
+        0.0017098567700376162,
+        -0.00015192533780422914,
+        0.0031487551135825904
+      ],
+      "test_top5": 0.001568895515271993
+    },
+    "anova_six": {
+      "channels": [
+        "close_return",
+        "momentum_5d",
+        "downside_volatility_20d",
+        "momentum_12_1",
+        "log_dollar_volume",
+        "universe_beta_126d"
+      ],
+      "loss": "listnet",
+      "validation_rank_ic_by_seed": [
+        0.001179751179751179,
+        0.051769626769626764,
+        0.06591591591591593
+      ],
+      "validation_rank_ic": 0.03962176462176462,
+      "test_rank_ic_by_seed": [
+        -0.04620982709218004,
+        0.011951848716554596,
+        0.04767295943766533
+      ],
+      "test_rank_ic": 0.004471660354013292,
+      "test_top5_by_seed": [
+        0.0009906112297611049,
+        -0.0007856635814760191,
+        0.006650461342471281
+      ],
+      "test_top5": 0.002285136330252123
+    }
+  },
+  "contrasts": {
+    "patchtst_seven": {
+      "rank_ic": {
+        "mean": -0.0018394253688371286,
+        "low": -0.08759759759759757,
+        "high": 0.07124420065596537
+      },
+      "top5_simple_return": {
+        "mean": 0.002030751959890306,
+        "low": -0.0036176193594398202,
+        "high": 0.008806064827520119
+      }
+    },
+    "anova_six": {
+      "rank_ic": {
+        "mean": 0.0053401568107450436,
+        "low": -0.0455646636896637,
+        "high": 0.05596488390606038
+      },
+      "top5_simple_return": {
+        "mean": 0.002746992774870436,
+        "low": -0.004123611349284989,
+        "high": 0.008996998318721928
+      }
+    },
+    "patchtst_seven_minus_anova_six": {
+      "rank_ic": {
+        "mean": -0.007179582179582175,
+        "low": -0.11314177001677002,
+        "high": 0.1042952042952043
+      }
+    }
+  }
+}
