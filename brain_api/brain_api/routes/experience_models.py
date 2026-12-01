@@ -56,6 +56,8 @@ class ExperienceRecord(BaseModel):
     model_type: str  # "sac"
     model_version: str
 
+    attempt: int | None = Field(default=None, ge=1)
+
     # Bucket discriminator. Optional with ``None`` for backward
     # compatibility with experience JSON files written before this field
     # existed; the labeller falls back to inferring the universe from

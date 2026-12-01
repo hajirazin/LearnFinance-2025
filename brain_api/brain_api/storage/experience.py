@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from brain_api.routes.experience_models import ExperienceRecord
+from brain_api.storage.atomic import atomic_write_json, exclusive_file_lock
 from brain_api.storage.base import DEFAULT_DATA_PATH
 
 
@@ -23,6 +24,9 @@ class ExperienceStorage:
         safe_id = run_id.replace(":", "_").replace("/", "_")
         return self._experience_path / f"{safe_id}.json"
 
+    def lock_record(self, run_id: str):
+        return exclusive_file_lock(self._record_path(run_id).with_suffix(".lock"))
+
     def store(self, record: ExperienceRecord) -> str:
         """Store an experience record.
 
@@ -30,8 +34,7 @@ class ExperienceStorage:
             Record ID (same as run_id).
         """
         path = self._record_path(record.run_id)
-        with open(path, "w") as f:
-            json.dump(record.model_dump(), f, indent=2, default=str)
+        atomic_write_json(path, record.model_dump())
         return record.run_id
 
     def load(self, run_id: str) -> ExperienceRecord | None:

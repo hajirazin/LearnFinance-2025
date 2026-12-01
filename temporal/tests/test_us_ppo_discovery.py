@@ -183,7 +183,7 @@ class TestUSPPODiscoverySkip:
                 cash=1000.0, positions=[], open_orders_count=0
             )
 
-        @activity.defn(name="build_ppo_discovery_state")
+        @activity.defn(name="prepare_and_infer_ppo_discovery")
         def build_ppo_discovery_state(as_of, run_id, attempt, weights):
             raise RuntimeError("ppo_discovery state failed: news query incomplete")
 
@@ -244,9 +244,9 @@ class TestUSPPODiscoverySkip:
                 cash=1000.0, positions=[], open_orders_count=0
             )
 
-        @activity.defn(name="build_ppo_discovery_state")
+        @activity.defn(name="prepare_and_infer_ppo_discovery")
         def build_ppo_discovery_state(as_of, run_id, attempt, weights):
-            return {"state_digest": "sha256:abc", "symbols": []}
+            raise RuntimeError("no promoted ppo_discovery artifact")
 
         @activity.defn(name="infer_ppo_discovery")
         def infer_ppo_discovery(state, state_digest):

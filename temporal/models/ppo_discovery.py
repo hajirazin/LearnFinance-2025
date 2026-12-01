@@ -24,3 +24,11 @@ class PPOInferenceResponse(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     skipped: bool = False
     skip_reason: str | None = None
+
+
+class PPOWeeklyInferenceResponse(PPOInferenceResponse):
+    """Allocation with durable audit references, never tensor state."""
+
+    model_config = {"extra": "forbid", "allow_inf_nan": False}
+    decision_ref: str = Field(min_length=1, max_length=256)
+    experience_record_id: str = Field(min_length=1, max_length=256)

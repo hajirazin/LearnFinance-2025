@@ -43,37 +43,37 @@ def _common_patches(spy_vix: dict[str, pd.DataFrame]):
     service.query.return_value = ([], [])
     artifacts = SimpleNamespace(feature_scalers={}, regime_hmm={"schema_version": 3})
     return (
-        patch("brain_api.routes.signals.ppo_discovery.prepare_news"),
+        patch("brain_api.services.ppo_discovery_state.prepare_news"),
         patch(
-            "brain_api.routes.signals.ppo_discovery.resolve_universe_snapshot",
+            "brain_api.services.ppo_discovery_state.resolve_universe_snapshot",
             return_value=snapshot,
         ),
         patch(
-            "brain_api.routes.signals.ppo_discovery.get_news_service",
+            "brain_api.services.ppo_discovery_state.get_news_service",
             return_value=service,
         ),
         patch(
-            "brain_api.routes.signals.ppo_discovery.build_ppo_news_features",
+            "brain_api.services.ppo_discovery_state.build_ppo_news_features",
             return_value={"AAPL": object()},
         ),
         patch(
-            "brain_api.routes.signals.ppo_discovery.features_to_schema",
+            "brain_api.services.ppo_discovery_state.features_to_schema",
             return_value=object(),
         ),
         patch(
-            "brain_api.routes.signals.ppo_discovery.load_current_artifacts_for_bucket",
+            "brain_api.services.ppo_discovery_state.load_current_artifacts_for_bucket",
             return_value=artifacts,
         ),
         patch(
-            "brain_api.routes.signals.ppo_discovery.RegimeHMMArtifact.from_dict",
+            "brain_api.services.ppo_discovery_state.RegimeHMMArtifact.from_dict",
             return_value=SimpleNamespace(training_cutoff_date=date(2026, 8, 7)),
         ),
         patch(
-            "brain_api.routes.signals.ppo_discovery.load_prices_yfinance",
+            "brain_api.services.ppo_discovery_state.load_prices_yfinance",
             side_effect=[{"AAPL": _frame(["2026-08-14"], 100.0)}, spy_vix],
         ),
         patch(
-            "brain_api.routes.signals.ppo_discovery.live_regime_probabilities",
+            "brain_api.services.ppo_discovery_state.live_regime_probabilities",
             return_value=(0.7, 0.1),
         ),
     )
@@ -101,7 +101,7 @@ def test_live_state_uses_repaired_vix_and_keeps_audit(monkeypatch) -> None:
         for manager in _common_patches(spy_vix):
             stack.enter_context(manager)
         with patch(
-            "brain_api.routes.signals.ppo_discovery.build_ppo_discovery_state",
+            "brain_api.services.ppo_discovery_state.build_ppo_discovery_state",
             return_value=built,
         ) as build:
             assert build_state(_request()) == {"ok": True}

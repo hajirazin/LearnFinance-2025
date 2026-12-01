@@ -124,7 +124,7 @@ def test_sac_ppo_and_patchtst_reuse_shared_evidence(shared_hub, tmp_path, monkey
     from brain_api.news.models import NewsWindow
     from brain_api.news.sync import sync_news
     from brain_api.routes.news import endpoints
-    from brain_api.routes.signals import ppo_discovery
+    from brain_api.services import ppo_discovery_state as ppo_discovery
     from tests.news.test_preparation import WINDOW
 
     publisher = NewsStore(tmp_path / "publisher")
@@ -143,12 +143,14 @@ def test_sac_ppo_and_patchtst_reuse_shared_evidence(shared_hub, tmp_path, monkey
     )
     reader = NewsStore(tmp_path / "reader")
     reader_service, provider, scorer = service(reader)
-    monkeypatch.setattr(endpoints, "get_news_service", lambda: reader_service)
-    monkeypatch.setattr(ppo_discovery, "get_news_service", lambda: reader_service)
+    monkeypatch.setattr(endpoints, "get_news_service", lambda *a, **kw: reader_service)
+    monkeypatch.setattr(
+        ppo_discovery, "get_news_service", lambda *a, **kw: reader_service
+    )
     monkeypatch.setattr(
         ppo_discovery,
         "resolve_universe_snapshot",
-        lambda *a: SimpleNamespace(sorted_symbols=("AAA",)),
+        lambda *a, **kw: SimpleNamespace(sorted_symbols=("AAA",)),
     )
 
     def stop_after_news(**kwargs):

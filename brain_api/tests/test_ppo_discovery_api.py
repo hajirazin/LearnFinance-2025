@@ -177,18 +177,18 @@ def test_incomplete_news_state_is_422() -> None:
     )
     with (
         patch(
-            "brain_api.routes.signals.ppo_discovery.prepare_news",
+            "brain_api.services.ppo_discovery_state.prepare_news",
             side_effect=NewsCoverageMissing("news query incomplete"),
         ) as prepare,
         patch(
-            "brain_api.routes.signals.ppo_discovery.resolve_universe_snapshot"
+            "brain_api.services.ppo_discovery_state.resolve_universe_snapshot"
         ) as snap,
         patch(
-            "brain_api.routes.signals.ppo_discovery.require_monday_decision_cutoff",
+            "brain_api.services.ppo_discovery_state.require_monday_decision_cutoff",
             side_effect=lambda as_of: as_of,
         ),
         patch(
-            "brain_api.routes.signals.ppo_discovery.get_news_service",
+            "brain_api.services.ppo_discovery_state.get_news_service",
             return_value=service,
         ),
     ):

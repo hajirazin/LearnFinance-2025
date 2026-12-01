@@ -18,7 +18,10 @@ from brain_api.core.ppo_discovery.inference import run_ppo_discovery_inference
 from brain_api.core.ppo_discovery.schemas import CanonicalPPOState, PPODiscoveryError
 from brain_api.storage.policy import load_current_artifacts_for_bucket
 
+from .ppo_discovery_weekly import router as weekly_router
+
 router = APIRouter()
+router.include_router(weekly_router)
 
 
 class PPOInferenceRequest(BaseModel):
@@ -27,7 +30,7 @@ class PPOInferenceRequest(BaseModel):
     universe: str = UNIVERSE_NAME
 
 
-@router.post("/ppo-discovery")
+@router.post("/ppo-discovery", deprecated=True)
 def infer_ppo_discovery(request: PPOInferenceRequest) -> dict[str, Any]:
     if request.universe != UNIVERSE_NAME:
         try:

@@ -30,6 +30,7 @@ with workflow.unsafe.imports_passed_through():
         build_ppo_discovery_state,
         get_ppo_discovery_portfolio,
         infer_ppo_discovery,
+        prepare_and_infer_ppo_discovery,
     )
     from activities.ppo_discovery_reporting import (
         generate_ppo_discovery_summary,
@@ -125,20 +126,30 @@ class USPPODiscoveryAllocationWorkflow:
                 "email": {"is_success": email.is_success, "subject": email.subject},
             }
 
+        combined = workflow.patched("ppo-weekly-combined-inference-v1")
         try:
-            state = await workflow.execute_activity(
-                build_ppo_discovery_state,
-                args=[as_of, run_id, attempt, _portfolio_weights(portfolio)],
-                start_to_close_timeout=PPO_STATE_TIMEOUT,
-                heartbeat_timeout=PPO_STATE_HEARTBEAT,
-                retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
-            )
-            allocation = await workflow.execute_activity(
-                infer_ppo_discovery,
-                args=[state, state["state_digest"]],
-                start_to_close_timeout=ACTIVITY_TIMEOUT,
-                retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
-            )
+            if combined:
+                allocation = await workflow.execute_activity(
+                    prepare_and_infer_ppo_discovery,
+                    args=[as_of, run_id, attempt, _portfolio_weights(portfolio)],
+                    start_to_close_timeout=PPO_STATE_TIMEOUT,
+                    heartbeat_timeout=PPO_STATE_HEARTBEAT,
+                    retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
+                )
+            else:
+                state = await workflow.execute_activity(
+                    build_ppo_discovery_state,
+                    args=[as_of, run_id, attempt, _portfolio_weights(portfolio)],
+                    start_to_close_timeout=PPO_STATE_TIMEOUT,
+                    heartbeat_timeout=PPO_STATE_HEARTBEAT,
+                    retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
+                )
+                allocation = await workflow.execute_activity(
+                    infer_ppo_discovery,
+                    args=[state, state["state_digest"]],
+                    start_to_close_timeout=ACTIVITY_TIMEOUT,
+                    retry_policy=RetryPolicy(maximum_attempts=ACTIVITY_RETRY),
+                )
         except ActivityError as exc:
             empty.skip_reason = _activity_failure_reason(exc)
             summary = await workflow.execute_activity(
@@ -159,18 +170,19 @@ class USPPODiscoveryAllocationWorkflow:
                 "email": {"is_success": email.is_success, "subject": email.subject},
             }
 
-        week_start, week_end = experience_week_bounds(as_of_date)
-        await workflow.execute_activity(
-            store_experience_ppo_discovery,
-            args=[
-                run_id,
-                week_start,
-                week_end,
-                allocation,
-                state,
-            ],
-            start_to_close_timeout=SHORT_TIMEOUT,
-        )
+        if not combined:
+            week_start, week_end = experience_week_bounds(as_of_date)
+            await workflow.execute_activity(
+                store_experience_ppo_discovery,
+                args=[
+                    run_id,
+                    week_start,
+                    week_end,
+                    allocation,
+                    state,
+                ],
+                start_to_close_timeout=SHORT_TIMEOUT,
+            )
         orders = await workflow.execute_activity(
             generate_orders_ppo_discovery,
             args=[allocation, portfolio, run_id, attempt, "all"],

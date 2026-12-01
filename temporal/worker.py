@@ -72,6 +72,7 @@ from activities.ppo_discovery_inference import (
     build_ppo_discovery_state,
     get_ppo_discovery_portfolio,
     infer_ppo_discovery,
+    prepare_and_infer_ppo_discovery,
 )
 from activities.ppo_discovery_reporting import (
     generate_ppo_discovery_summary,
@@ -230,6 +231,7 @@ ALL_ACTIVITIES = [
     get_ppo_discovery_portfolio,
     build_ppo_discovery_state,
     infer_ppo_discovery,
+    prepare_and_infer_ppo_discovery,
     generate_orders_ppo_discovery,
     submit_orders_ppo_discovery,
     store_experience_ppo_discovery,
